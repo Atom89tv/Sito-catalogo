@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090f">
+<meta name="description" content="Portfolio di Giovanni Catarisano: app locali, senza account. I tuoi dati restano sul telefono.">
+<title>Giovanni Catarisano — App locali, senza account</title>
+<link rel="icon" href="assets/icons/fogliopronto.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/design-system-hero.css">
+</head>
+<body>
+<header class="header"><div class="shell header__inner">
+<a class="logo" href="./" style="text-decoration:none">Giovanni<span>.</span>app</a>
+<nav class="nav" aria-label="Principale">
+<a href="#progetti">Progetti</a><a href="#come-funziona">Come funziona</a><a href="#privacy">Privacy locale</a>
+</nav></div></header>
+
+<main>
+<section class="hero hero--fullscreen">
+<div class="shell hero__content hero__grid">
+<div>
+<span class="eyebrow">Portfolio personale · PWA gratuite</span>
+<h1>
+<span class="hero__title-line"><span>App locali,</span></span>
+<span class="hero__title-line"><span>chiare, <em>senza account.</em></span></span>
+</h1>
+<p class="hero__fade">Strumenti piccoli e utili che girano sul tuo telefono. Niente registrazione, niente server che guarda i tuoi dati: apri, usi, i dati restano tuoi.</p>
+<div class="actions hero__fade">
+<a class="btn btn--primary" href="#progetti">Vedi i progetti</a>
+<a class="btn btn--ghost" href="app/foglio-pronto/">Prova FoglioPronto</a>
+</div>
+<div class="hero__fade"><span class="scroll-hint">Scorri per esplorare</span></div>
+</div>
+<div class="hero__phone parallax" aria-hidden="true">
+<div class="phone"><div class="screen">
+<span class="chip">FoglioPronto</span>
+<h3>Foto in PDF, sul telefono.</h3>
+<p>Nessun caricamento online.</p>
+<div class="scan-frame"></div>
+<span class="chip">Locale · Offline · Senza account</span>
+</div></div>
+</div>
+</div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__track">
+<span>Locale</span><span>Senza account</span><span>PWA</span><span>Privacy</span><span>Offline</span>
+<span>Locale</span><span>Senza account</span><span>PWA</span><span>Privacy</span><span>Offline</span>
+</div></div>
+
+<section class="section" id="progetti"><div class="shell">
+<h2 class="reveal">Progetti</h2>
+<p class="reveal">Tre app in costruzione, una già provabile. Ogni scheda dice chiaramente cosa fa, cosa non fa e dove restano i dati.</p>
+<div class="searchbar reveal">
+<label class="eyebrow" for="search">Cerca</label>
+<input id="search" type="search" placeholder="Cerca un progetto, per esempio PDF" autocomplete="off">
+</div>
+<div class="grid" id="cards"></div>
+<div class="empty" id="empty" hidden>Nessun progetto trovato con questa ricerca.</div>
+</div></section>
+
+<section class="section" id="come-funziona"><div class="shell">
+<h2 class="reveal">Come funziona</h2>
+<div class="steps">
+<article class="step reveal"><b>01</b><h3>Apri dal browser</h3><p>Nessuno store, nessuna registrazione. Puoi aggiungere l'app alla schermata Home.</p></article>
+<article class="step reveal reveal--delay-1"><b>02</b><h3>Usala sul telefono</h3><p>Foto, PDF e archivio vengono elaborati sul dispositivo, anche offline dopo la prima apertura.</p></article>
+<article class="step reveal reveal--delay-2"><b>03</b><h3>Esporta quando vuoi</h3><p>Condividi o scarica il risultato. Se cancelli i dati del browser, esporta prima i file importanti.</p></article>
+</div></div></section>
+
+<section class="section" id="privacy"><div class="shell">
+<h2 class="reveal">Privacy locale, detta semplice</h2>
+<p class="reveal">Queste app non hanno account e non inviano i tuoi documenti a un server. I dati restano nella memoria del browser sul tuo dispositivo. I permessi, come la fotocamera, vengono chiesti solo quando servono e puoi sempre dire no.</p>
+</div></section>
+</main>
+
+<footer class="footer"><div class="shell">
+<p>Giovanni Catarisano — portfolio personale. App gratuite, in evoluzione.</p>
+</div></footer>
+
+<script>
+const ICONS={'foglio-pronto':'assets/icons/fogliopronto.svg','detto-fatto':'assets/icons/dettofatto.svg','quanto-resta':'assets/icons/quanto-resta.svg'};
+const CLASSES={'foglio-pronto':'card--foglio','detto-fatto':'card--detto','quanto-resta':'card--quanto'};
+let projects=[];
+function card(p,i){
+  const el=document.createElement('article');
+  el.className='card '+(CLASSES[p.slug]||'')+' reveal'+(i?' reveal--delay-'+i:'');
+  const feats=p.features.map(f=>'<li>'+f+'</li>').join('');
+  const actions=p.url
+    ? '<a class="btn btn--primary" href="'+p.url+'">Apri app</a><a class="btn btn--ghost" href="'+(p.page||'#')+'">Scheda</a>'
+    : '<span class="btn btn--ghost" aria-disabled="true">In preparazione</span>';
+  el.innerHTML='<div class="card__icon"><img src="'+ICONS[p.slug]+'" alt="" width="52" height="52"></div>'
+    +'<span class="chip status">'+p.status+(p.version?' · v'+p.version:'')+'</span>'
+    +'<h2 style="margin-top:16px">'+p.name+'</h2><p>'+p.description+'</p>'
+    +'<ul>'+feats+'</ul><div class="card__actions">'+actions+'</div>';
+  return el;
+}
+function render(q){
+  const box=document.getElementById('cards'); box.replaceChildren();
+  const needle=(q||'').toLowerCase();
+  const list=projects.filter(p=>!needle||JSON.stringify(p).toLowerCase().includes(needle));
+  list.forEach((p,i)=>box.append(card(p,i)));
+  document.getElementById('empty').hidden=list.length>0;
+  if(window.__reveal) window.__reveal();
+}
+fetch('data/projects.json').then(r=>r.json()).then(d=>{projects=d;render('');})
+ .catch(()=>{document.getElementById('empty').hidden=false;document.getElementById('empty').textContent='Progetti non caricati. Ricarica la pagina.';});
+document.getElementById('search').addEventListener('input',e=>render(e.target.value));
+</script>
+<script src="assets/hero-scroll.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+[
+  {
+    "category": "Documenti",
+    "description": "Trasforma foto e immagini in un PDF ordinato, direttamente sul dispositivo.",
+    "features": [
+      "Importa o fotografa",
+      "Riordina le pagine",
+      "PDF sul dispositivo",
+      "Archivio locale"
+    ],
+    "name": "FoglioPronto",
+    "platform": "PWA",
+    "slug": "foglio-pronto",
+    "status": "MVP locale",
+    "url": "app/foglio-pronto/",
+    "version": "0.1.0",
+    "page": "progetti/foglio-pronto/"
+  },
+  {
+    "category": "Note",
+    "description": "Note vocali trascritte, catalogate e pronte da condividere.",
+    "features": [
+      "Trascrizione",
+      "Etichette",
+      "Archivio locale"
+    ],
+    "name": "DettoFatto",
+    "platform": "PWA",
+    "slug": "detto-fatto",
+    "status": "In preparazione",
+    "url": null,
+    "version": null
+  },
+  {
+    "category": "Casa",
+    "description": "Entrate, spese, bollette e salvadanaio in un riepilogo semplice.",
+    "features": [
+      "Spese rapide",
+      "Bollette",
+      "Salvadanaio"
+    ],
+    "name": "Quanto Resta",
+    "platform": "PWA",
+    "slug": "quanto-resta",
+    "status": "In preparazione",
+    "url": null,
+    "version": null
+  }
+]
