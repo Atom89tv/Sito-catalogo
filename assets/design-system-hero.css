@@ -11,7 +11,7 @@ a{color:inherit} :focus-visible{outline:3px solid #fff;outline-offset:3px;border
 .shell{width:min(1180px,100% - 40px);margin-inline:auto}
 .header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);background:rgba(7,9,15,.72);border-bottom:1px solid var(--line)}
 .header__inner{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.logo{font-weight:900;letter-spacing:-.04em;font-size:24px}.logo span{color:var(--foglio)}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:24px;text-decoration:none}.logo span{color:var(--foglio)}
 .nav{display:flex;gap:22px;color:var(--muted);font-weight:650}.nav a{text-decoration:none}.nav a:hover{color:var(--text)}
 .hero{padding:96px 0 64px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;color:var(--muted);font-weight:700}
 .hero h1{font-size:clamp(48px,8vw,96px);line-height:.92;letter-spacing:-.065em;margin:28px 0 22px;max-width:920px}
@@ -25,7 +25,7 @@ a{color:inherit} :focus-visible{outline:3px solid #fff;outline-offset:3px;border
 .card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.28)}
 .card::before{content:"";position:absolute;inset:-40% -20% auto;height:220px;background:radial-gradient(circle at 30% 20%,var(--accent),transparent 62%);opacity:.34;pointer-events:none}
 .card__icon{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.09);border:1px solid var(--line);margin-bottom:24px}
-.card h2{font-size:34px;letter-spacing:-.045em;margin:0 0 10px}.card p{color:var(--muted);font-size:18px;line-height:1.5}
+.card h2,.card h3{font-size:34px;letter-spacing:-.045em;margin:0 0 10px}.card h3{margin-top:16px}.card p{color:var(--muted);font-size:18px;line-height:1.5}
 .card ul{list-style:none;padding:0;margin:24px 0;display:grid;gap:10px;color:#dbe4f0}.card li::before{content:"✓";color:var(--accent);font-weight:900;margin-right:10px}
 .card--foglio{--accent:var(--foglio)} .card--detto{--accent:var(--detto)} .card--quanto{--accent:var(--quanto)}
 .phone{width:min(390px,100%);aspect-ratio:9/19;border:1px solid rgba(255,255,255,.22);border-radius:44px;padding:14px;background:#05070c;box-shadow:var(--shadow)}
@@ -38,7 +38,8 @@ a{color:inherit} :focus-visible{outline:3px solid #fff;outline-offset:3px;border
 .section{padding:72px 0}.section h2{font-size:clamp(34px,5vw,56px);letter-spacing:-.055em;margin:0 0 18px}.section p{color:var(--muted);font-size:19px;line-height:1.6;max-width:760px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}.step{border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;background:var(--surface)}.step b{font-size:42px;letter-spacing:-.05em}
 .footer{border-top:1px solid var(--line);padding:36px 0;color:var(--faint)}
-@media(max-width:860px){.grid,.steps{grid-template-columns:1fr}.nav{display:none}.hero{padding-top:64px}}
+@media(max-width:860px){.grid,.steps{grid-template-columns:1fr}.hero{padding-top:64px}}
+@media(max-width:640px){.header__inner{flex-wrap:wrap;gap:8px 16px;padding:14px 0}.logo{font-size:21px}.nav{gap:16px;font-size:14px;width:100%}.nav a{padding:4px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Hero moderno a scorrimento — aggiornamento Giovanni 30 dicembre 2026 */
@@ -57,18 +58,36 @@ a{color:inherit} :focus-visible{outline:3px solid #fff;outline-offset:3px;border
 .scroll-hint{display:inline-flex;align-items:center;gap:10px;margin-top:44px;color:var(--muted);font-weight:750}
 .scroll-hint::after{content:"";width:26px;height:42px;border:2px solid var(--line);border-radius:999px;background:radial-gradient(circle at 50% 28%,#fff 0 4px,transparent 5px);animation:hint 1.8s var(--ease) infinite}
 @keyframes hint{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(8px);opacity:1}}
-.reveal{opacity:0;transform:translateY(44px) scale(.985);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.reveal.is-visible{opacity:1;transform:none}
-.reveal--delay-1{transition-delay:.1s}.reveal--delay-2{transition-delay:.2s}.reveal--delay-3{transition-delay:.3s}
+.reveal{opacity:1;transform:none}
 .parallax{will-change:transform;transform:translate3d(0,calc(var(--scroll,0)*1px),0)}
 .marquee{overflow:hidden;border-block:1px solid var(--line);padding:18px 0;color:var(--muted);font-weight:850;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .marquee__track{display:inline-flex;gap:36px;animation:marquee 28s linear infinite}
 @keyframes marquee{to{transform:translateX(-50%)}}
-@supports(animation-timeline:view()){
-  .reveal{animation:revealView linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
-  @keyframes revealView{from{opacity:0;transform:translateY(56px) scale(.98)}to{opacity:1;transform:none}}
-  .hero__glow{animation:heroGlow linear both;animation-timeline:scroll(root);animation-range:0 90vh}
-  @keyframes heroGlow{to{transform:translateY(120px) scale(1.15);opacity:.25}}
+@media(prefers-reduced-motion:no-preference){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    @keyframes revealView{
+      from{opacity:0;transform:translateY(44px) scale(.985)}
+    }
+    .reveal{
+      animation:revealView auto linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 85%;
+    }
+  }
+  @supports not ((animation-timeline:view()) and (animation-range:entry)){
+    .js-reveal .reveal{
+      opacity:0;
+      transform:translateY(44px) scale(.985);
+      transition:opacity .8s var(--ease),transform .8s var(--ease);
+    }
+    .js-reveal .reveal.is-visible{
+      opacity:1;
+      transform:none;
+    }
+    .js-reveal .reveal--delay-1{transition-delay:.1s}
+    .js-reveal .reveal--delay-2{transition-delay:.2s}
+    .js-reveal .reveal--delay-3{transition-delay:.3s}
+  }
 }
 @media(prefers-reduced-motion:reduce){.hero--fullscreen::before,.hero--fullscreen::after,.scroll-hint::after,.marquee__track{animation:none!important}.reveal{opacity:1;transform:none}}
 

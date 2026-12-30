@@ -1,7 +1,17 @@
-// Reveal leggero per statico/PWA, senza librerie esterne.
-let revealItems = document.querySelectorAll('.reveal');
-window.__reveal=()=>{document.querySelectorAll('.reveal:not(.is-visible)').forEach(el=>{if(window.__io)window.__io.observe(el);else el.classList.add('is-visible');});};
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// Reveal leggero: usa scroll-driven animations native quando supportate,
+// altrimenti fallback IntersectionObserver senza librerie esterne.
+const supportsViewTimeline = typeof CSS !== 'undefined'
+  && CSS.supports
+  && CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+window.__reveal = () => {
+  if (!window.__io) return;
+  document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => window.__io.observe(el));
+};
+
+if (!supportsViewTimeline && allowMotion && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('js-reveal');
   const io = window.__io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (entry.isIntersecting) {
@@ -9,14 +19,13 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
         io.unobserve(entry.target);
       }
     }
-  }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
-  revealItems.forEach((el) => io.observe(el));
-} else {
-  revealItems.forEach((el) => el.classList.add('is-visible'));
+  }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 }
+
 // Parallasse leggero: aggiorna --scroll solo su elementi .parallax, con rAF.
 const parallaxItems = document.querySelectorAll('.parallax');
-if (parallaxItems.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (parallaxItems.length && allowMotion) {
   let ticking = false;
   addEventListener('scroll', () => {
     if (ticking) return;

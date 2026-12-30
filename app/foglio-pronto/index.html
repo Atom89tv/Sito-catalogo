@@ -6,39 +6,57 @@
   <meta name="theme-color" content="#07090f">
   <meta name="description" content="Crea PDF da foto e immagini, direttamente sul dispositivo.">
   <title>FoglioPronto</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="FoglioPronto — PDF locale, senza account">
+  <meta property="og:description" content="Crea PDF da foto e immagini, direttamente sul dispositivo. Senza account.">
+  <meta property="og:image" content="../../assets/og-image.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <header>
-    <div><a class="back" href="../../">← Catalogo</a><p style="margin-top:14px"><span class="eyebrow">Scanner locale · senza account</span></p><h1>FoglioPronto</h1><p>Foto e immagini diventano un PDF ordinato. Niente viene caricato online.</p></div>
-    <button id="install" class="secondary" hidden>Installa app</button>
+    <div><a class="back" href="../../">← Catalogo</a><p class="eyebrow-wrap"><span class="eyebrow">Scanner locale · senza account</span></p><h1>FoglioPronto</h1><p>Foto e immagini diventano un PDF ordinato. Niente viene caricato online.</p></div>
+    <button type="button" id="install" class="secondary" hidden>Installa app</button>
   </header>
   <main>
     <section class="panel" aria-labelledby="new-title">
-      <h2 id="new-title">Nuovo documento</h2>
-      <label class="field"><span>Titolo</span><input id="title" value="Documento" maxlength="80"></label>
+      <div class="section-head">
+        <h2 id="new-title">Nuovo documento</h2>
+        <button type="button" id="new-doc" class="text-button" hidden>Nuovo documento</button>
+      </div>
+      <label class="field" for="title"><span>Titolo</span><input id="title" value="Documento" maxlength="80"></label>
       <div class="actions">
-        <label class="button">Importa immagini<input id="import" type="file" accept="image/*" multiple hidden></label>
-        <label class="button secondary">Fotografa<input id="camera" type="file" accept="image/*" capture="environment" hidden></label>
+        <button type="button" id="import-btn">Importa immagini</button>
+        <input id="import" type="file" accept="image/*" multiple hidden>
+        <button type="button" id="camera-btn" class="secondary">Fotografa</button>
+        <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       </div>
       <p id="status" class="status" aria-live="polite">Aggiungi almeno una pagina.</p>
-      <ol id="pages" class="pages"></ol>
+      <ol id="pages" class="pages" role="list"></ol>
       <div class="actions sticky">
-        <button id="save" disabled>Salva in archivio</button>
-        <button id="pdf" disabled>Crea PDF</button>
-        <button id="share" class="secondary" disabled>Condividi PDF</button>
+        <button type="button" id="save" disabled>Salva in archivio</button>
+        <button type="button" id="pdf" disabled>Crea PDF</button>
+        <button type="button" id="share" class="secondary" disabled>Condividi PDF</button>
       </div>
     </section>
     <section class="panel" aria-labelledby="archive-title">
-      <div class="section-head"><h2 id="archive-title">Archivio sul dispositivo</h2><button id="refresh" class="text-button">Aggiorna</button></div>
+      <div class="section-head"><h2 id="archive-title">Archivio sul dispositivo</h2><button type="button" id="refresh" class="text-button">Aggiorna</button></div>
       <div id="archive" class="archive"></div>
       <p id="archive-empty" class="muted">Nessun documento salvato.</p>
     </section>
   </main>
   <footer>I documenti restano in IndexedDB su questo dispositivo. Esporta i PDF importanti: il browser può liberare spazio.</footer>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" closedby="any">
+    <h1 id="confirm-title" class="dialog-title">Conferma</h1>
+    <p id="confirm-message" class="muted"></p>
+    <form method="dialog" class="dialog-actions">
+      <button value="cancel" class="secondary" autofocus>Annulla</button>
+      <button value="confirm" id="confirm-accept" class="danger">Conferma</button>
+    </form>
+  </dialog>
   <script src="app.js" defer></script>
 </body>
 </html>
