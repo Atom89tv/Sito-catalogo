@@ -1,4 +1,4 @@
-# Sito catalogo Giovanni — prima fetta (build locale)
+# Giovanni's Portfolio — prima fetta
 
 Portfolio statico + PWA FoglioPronto. Nessun backend, API o database server.
 Nessuna pubblicazione effettuata da questa build: è pronta per revisione anteprima.
@@ -21,7 +21,7 @@ Apri `/`, `/progetti/foglio-pronto/`, `/app/foglio-pronto/`.
 - Niente bordi automatici, ritaglio prospettico o OCR in questa fetta; PDF immagine non ricercabile.
 - Camera/condivisione file variano per browser; IndexedDB soggetto a quota/pulizia browser.
 - Icone PNG 192/512 sono quelle Ultron; da rigenerare dall'SVG Visione prima del deploy definitivo.
-- Nome catalogo in header provvisorio ("Giovanni.app"): da confermare, nessun nome approvato finora.
+- Nome catalogo: Giovanni's Portfolio (scelto da Giovanni il 2026-12-30).
 
 ## Prima di push/deploy
 1. Approvazione anteprima Giovanni (design hero, nome, testi).
