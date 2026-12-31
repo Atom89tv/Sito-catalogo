@@ -54,17 +54,16 @@
     "slug": "pocket-pet",
     "category": "Gioco",
     "status": "MVP locale",
-    "description": "Tamagotchi pixel art: schiudi l'uovo, scegli gatto, cane o coniglio, nutrilo con il suo cibo preferito, gioca, lavalo e mettilo a dormire.",
+    "description": "Gioco virtual pet pixel art: scegli un animaletto e nutrilo, fallo giocare, lavalo e mettilo a dormire.",
     "url": "app/pocket-pet/",
     "platform": "Web / PWA",
     "features": [
-      "Uovo da schiudere e crescita in stadi",
-      "Menu cibi con preferito per specie",
-      "Mini-gioco stelline in giardino",
-      "Sonno, cacchine e carezze",
-      "Suoni 8-bit e salvataggio sul telefono"
+      "Scegli gatto, cane o coniglio",
+      "Nutri, gioca, lava, dormi",
+      "Stanze e luce accendi/spegni",
+      "Salvataggio sul telefono"
     ],
-    "version": "0.2.0",
+    "version": "0.2.1",
     "page": "app/pocket-pet/"
   },
   {

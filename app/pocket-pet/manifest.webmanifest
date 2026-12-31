@@ -1,19 +1,32 @@
 {
-  "name": "Lumì — Tamagotchi Pixel Art",
+  "name": "Lumì",
   "short_name": "Lumì",
-  "description": "Il tuo Tamagotchi pixel art: schiudi l'uovo, scegli gatto, cane o coniglio e prenditene cura. Tutto sul dispositivo.",
+  "description": "Virtual pet pixel art: nutri, gioca, lava e fai dormire il tuo animaletto.",
   "lang": "it",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2b1a3a",
-  "theme_color": "#2b1a3a",
+  "background_color": "#fff3d6",
+  "theme_color": "#ff9fc6",
   "icons": [
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" },
-    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "version": "0.2.1"
 }

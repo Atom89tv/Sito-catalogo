@@ -273,3 +273,234 @@ test("mini game reward updates happiness, XP, energy and bestScore", () => {
   const lower = miniGameReward(reward.state, 20, T0);
   assert.equal(lower.state.bestScore, 50);
 });
+
+import { drawScene } from "../app/pocket-pet/pet-sprites.js";
+
+function createMockContext() {
+  const calls = [];
+  const ctx = {
+    canvas: { width: 240, height: 180 },
+    fillStyle: "#000000",
+    strokeStyle: "#000000",
+    lineWidth: 1,
+    font: "10px sans-serif",
+    textAlign: "left",
+    textBaseline: "alphabetic",
+    globalAlpha: 1,
+    imageSmoothingEnabled: false
+  };
+  const record = (method) => (...args) => {
+    calls.push({
+      method,
+      args,
+      fillStyle: ctx.fillStyle,
+      strokeStyle: ctx.strokeStyle,
+      lineWidth: ctx.lineWidth,
+      font: ctx.font,
+      globalAlpha: ctx.globalAlpha
+    });
+  };
+  for (const method of [
+    "fillRect",
+    "strokeRect",
+    "clearRect",
+    "fillText",
+    "strokeText",
+    "arc",
+    "ellipse",
+    "beginPath",
+    "moveTo",
+    "lineTo",
+    "quadraticCurveTo",
+    "bezierCurveTo",
+    "closePath",
+    "fill",
+    "stroke",
+    "save",
+    "restore",
+    "translate",
+    "scale",
+    "rotate",
+    "roundRect",
+    "rect",
+    "clip"
+  ]) {
+    ctx[method] = record(method);
+  }
+  ctx.measureText = (text) => ({ width: String(text).length * 6 });
+  ctx.createLinearGradient = () => ({ addColorStop() {} });
+  ctx.createRadialGradient = () => ({ addColorStop() {} });
+  return { ctx, calls };
+}
+
+function renderScene(overrides = {}) {
+  const pet = hatchedPet({
+    species: "cat",
+    room: "garden",
+    level: 3,
+    xp: 125,
+    bestScore: 50,
+    hunger: 80,
+    happiness: 80,
+    cleanliness: 80,
+    energy: 80
+  });
+  const view = {
+    ...pet,
+    pet,
+    state: pet,
+    particles: [],
+    miniGame: { active: false, stars: [] },
+    food: null,
+    selectedFood: null,
+    reaction: null,
+    ...overrides
+  };
+  if (overrides.species) {
+    view.pet = { ...pet, species: overrides.species };
+    view.state = view.pet;
+  }
+  const { ctx, calls } = createMockContext();
+  drawScene(ctx, view, view);
+  return calls;
+}
+
+function callSignature(call) {
+  return JSON.stringify(call);
+}
+
+function deltaCalls(variantCalls, baselineCalls) {
+  const remaining = new Map();
+  for (const call of baselineCalls) {
+    const signature = callSignature(call);
+    remaining.set(signature, (remaining.get(signature) || 0) + 1);
+  }
+  const delta = [];
+  for (const call of variantCalls) {
+    const signature = callSignature(call);
+    const count = remaining.get(signature) || 0;
+    if (count > 0) remaining.set(signature, count - 1);
+    else delta.push(call);
+  }
+  return delta;
+}
+
+function callPoints(call) {
+  const [a, b, c, d] = call.args;
+  switch (call.method) {
+    case "fillRect":
+    case "strokeRect":
+    case "clearRect":
+    case "rect":
+    case "roundRect":
+      return [{ x: a, y: b }, { x: a + c, y: b + d }];
+    case "fillText":
+    case "strokeText":
+      return [{ x: b, y: c }];
+    case "arc":
+    case "ellipse":
+      return [{ x: a, y: b }];
+    case "moveTo":
+    case "lineTo":
+      return [{ x: a, y: b }];
+    case "quadraticCurveTo":
+      return [{ x: a, y: b }, { x: c, y: d }];
+    case "bezierCurveTo":
+      return [
+        { x: call.args[0], y: call.args[1] },
+        { x: call.args[2], y: call.args[3] },
+        { x: call.args[4], y: call.args[5] }
+      ];
+    default:
+      return [];
+  }
+}
+
+function assertDeltaInUsefulArea(delta, label) {
+  assert.ok(delta.length > 0, `${label}: nessuna chiamata delta disegnata`);
+  const points = delta.flatMap(callPoints).filter((point) =>
+    Number.isFinite(point.x) && Number.isFinite(point.y)
+  );
+  assert.ok(points.length > 0, `${label}: delta senza coordinate registrate`);
+  assert.ok(
+    points.some((point) => point.x > 20 && point.y > 20),
+    `${label}: coordinate delta fuori area utile: ${JSON.stringify(points)}`
+  );
+  assert.ok(
+    !points.every((point) => point.x <= 5 && point.y <= 5),
+    `${label}: particella disegnata solo in 0..5,0..5`
+  );
+}
+
+test("sprites convert normalized particle coordinates to 240x180 scene", () => {
+  const baseline = renderScene();
+  for (const type of ["heart", "bubble", "star", "zzz"]) {
+    const calls = renderScene({
+      particles: [{ type, kind: type, shape: type, x: 0.5, y: 0.5, size: 10 }]
+    });
+    assertDeltaInUsefulArea(deltaCalls(calls, baseline), `particle ${type}`);
+  }
+});
+
+test("sprites draw miniGame stars from normalized center coordinates", () => {
+  const baseline = renderScene();
+  const calls = renderScene({
+    miniGame: {
+      active: true,
+      stars: [{ x: 0.5, y: 0.5, size: 10 }]
+    }
+  });
+  assertDeltaInUsefulArea(deltaCalls(calls, baseline), "miniGame star");
+});
+
+test("favorite food drawing differs by species", () => {
+  const deltasBySpecies = new Map();
+  for (const species of ["cat", "dog", "bunny"]) {
+    const baseline = renderScene({ species });
+    const calls = renderScene({
+      species,
+      food: "favorite",
+      selectedFood: "favorite",
+      reaction: "favorite",
+      feeding: "favorite",
+      action: "feed-favorite",
+      favoriteFood: FAVORITE_FOOD[species]
+    });
+    const delta = deltaCalls(calls, baseline);
+    assertDeltaInUsefulArea(delta, `favorite food ${species}`);
+    deltasBySpecies.set(species, delta.map(callSignature).sort());
+  }
+
+  assert.notDeepEqual(deltasBySpecies.get("cat"), deltasBySpecies.get("dog"));
+  assert.notDeepEqual(deltasBySpecies.get("cat"), deltasBySpecies.get("bunny"));
+  assert.notDeepEqual(deltasBySpecies.get("dog"), deltasBySpecies.get("bunny"));
+});
+
+test("HUD badge and star stay out of top-left forbidden area", () => {
+  const calls = renderScene({ level: 3, xp: 125, bestScore: 50 });
+
+  const textInForbiddenArea = calls.filter((call) => {
+    if (call.method !== "fillText" && call.method !== "strokeText") return false;
+    const [, x, y] = call.args;
+    return x >= 0 && x <= 90 && y >= 0 && y <= 32;
+  });
+  assert.deepEqual(textInForbiddenArea, [], "testo HUD in area 0..90,0..32");
+
+  const badgeInForbiddenArea = calls.filter((call) => {
+    if (!["fillRect", "strokeRect", "rect", "roundRect"].includes(call.method)) return false;
+    const [x, y, width, height] = call.args;
+    const isFullBackground = x <= 0 && y <= 0 && width >= 240 && height >= 180;
+    return !isFullBackground && x >= 0 && x <= 90 && y >= 0 && y <= 32 && width <= 90 && height <= 32;
+  });
+  assert.deepEqual(badgeInForbiddenArea, [], "badge HUD in area 0..90,0..32");
+
+  const starTexts = calls.filter((call) =>
+    (call.method === "fillText" || call.method === "strokeText") &&
+    String(call.args[0]).includes("★")
+  );
+  assert.ok(starTexts.length > 0, "stella HUD non disegnata");
+  assert.ok(
+    starTexts.some((call) => call.args[1] > 90),
+    `stella HUD non a destra: ${JSON.stringify(starTexts)}`
+  );
+});
