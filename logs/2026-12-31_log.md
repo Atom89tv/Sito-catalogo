@@ -1,40 +1,37 @@
-# Daily Log - 2026-12-31
+# Daily Handoff - 2026-12-31
 
-## Commit pushati oggi
-- `72da329` Ripristina versione completa Hero v25 e tutte le 5 app da Vercel
-- `a09657e` Hero v26 Inside the Chip, test Cloudflare in Ping Play e fix PDF Creator
-- `ec9fded` Print Calculator v0.1.0 CORE 06: import Bambu locale, bobine AMS, costo e prezzo vendita
-- `3849079` Daily handoff 2026-12-31 per Antigravity
-- `1ee8779` Print Calculator v0.1.1: core Ultron, materialBase, updateSpool, test 19/19
-- `3c0df92` Print Calculator v0.1.1: CSS pulito Visione e icona maskable
-- `3b9b607` Print Calculator: manifest/SW senza PNG non deployabili, icona maskable SVG
-- `3c19d00` Print Calculator v0.1.1: icone PNG dedicate 180/192/512
-- `622a3de` Print Calculator v0.1.1: dialog live, materiale custom, manifest PNG, test 20/20
+## 1. File modificati o creati
+- `[MOD] index.html, assets/hero-3d.js, assets/hero-controller.js` — Hero v26/v27, CORE 06 Print
+- `[MOD] app/ping-play/app.js, app/foglio-pronto/app.js` — test Cloudflare, fix PDF Creator
+- `[MOD] data/projects.json` — Print Calculator 0.1.1 in catalogo
+- `[NEW] app/print-calculator/index.html, app/print-calculator/app.js` — UI import, bobine AMS, costi, prezzo
+- `[NEW] app/print-calculator/print-core.js` — parser Bambu/Orca Ultron, v0.1.1
+- `[NEW] app/print-calculator/app.css, app/print-calculator/icons/icon.svg` — CSS Visione pulito, icona bobina
+- `[NEW] app/print-calculator/icons/icon-maskable.svg, icon-180.png, icon-192.png, icon-512.png` — icone PWA dedicate
+- `[NEW] app/print-calculator/manifest.webmanifest, app/print-calculator/service-worker.js` — PWA offline, cache v0.1.1
+- `[NEW] assets/icons/print-calculator.svg` — icona catalogo Visione
+- `[NEW] tests/print-calculator.test.mjs` — regressioni core, finale 20/20
+- `[NEW] app/pocket-pet/pet-core.js` — logica Lumì v2 Ultron, 13/13
+- `[NEW] tests/pocket-pet.test.mjs` — test decay, cibi, migrazione salvataggi
+- `[MOD] app/pocket-pet/index.html` — markup Lumì v0.2.0 integrato
+- `[NEW] app/pocket-pet/app.css, app/pocket-pet/pet-sprites.js` — console/sprite pixel Visione, integrazione in corso
+- `[NEW] app/pocket-pet/icons/icon.svg, app/pocket-pet/icons/icon-maskable.svg` — icone pet pixel Visione
+- `[MOD] app/pocket-pet/manifest.webmanifest, app/pocket-pet/service-worker.js` — PWA Lumì, integrazione in corso
+- `[NEW] daily_log.md, logs/2026-12-31_log.md` — handoff Antigravity giornaliero
 
-## File creati/modificati
-- `[Ultron] app/print-calculator/print-core.js` parser testa+coda, plate 3MF try/catch, material/materialBase, updateSpool, resolveActualGramsBySlot, v0.1.1
-- `[Jarvis] app/print-calculator/print-core.js` soglia testa+coda 250KB e preservazione campi extra in updateSpool
-- `[Ultron] tests/print-calculator.test.mjs` regressioni bug 1-5 e core; `[Jarvis]` regressione G-code 300-500KB con header block
-- `[Jarvis] app/print-calculator/app.js` amsSlot/materiale custom preservati, preset tariffa invalidano preventivo, dialog grammi live e 0 reale, save localStorage try/catch
-- `[Visione] app/print-calculator/app.css` CSS unico pulito, duplicati coda unificati, verifica 360px statica/simulata
-- `[Visione] app/print-calculator/icons/icon-maskable.svg` bobina maskable rame/ciano; `[Jarvis] icons/icon-180.png, icon-192.png, icon-512.png` PNG dedicati da sorgente Visione
-- `[Jarvis] app/print-calculator/index.html, manifest.webmanifest, service-worker.js` v0.1.1, ?v=2, cache print-calculator-v0.1.1, icone dedicate, apple-touch-icon 180
-- `[Jarvis] data/projects.json` Print Calculator version 0.1.1
-- `[Jarvis] daily_log.md, logs/2026-12-31_log.md` handoff Antigravity formato standard
+## 2. Aggiornamento mappa (per Graphify)
+- SÌ — nuovi moduli `print-core.js`, `pet-core.js`, `pet-sprites.js` (`drawScene`), test in `tests/`, Hero CORE 06.
 
-## Verifiche eseguite
-- `node --check app/print-calculator/app.js app/print-calculator/print-core.js app/print-calculator/service-worker.js tests/print-calculator.test.mjs` OK (singoli file)
-- Validazione JSON Python su `data/projects.json`, `vercel.json`, manifest app e root: OK
-- `node --test tests/print-calculator.test.mjs` 20/20 verde
-- SHA-256 PNG locali = PNG su main dopo commit `3c19d00`; grep sezione CSS duplicata: assente
-- NON testato: mobile reale 360px/screenshot, file Bambu/Orca reale, plate reale >64MB, PWA/browser reale, deploy Vercel post-push
+## 3. Errori aperti o test falliti
+- Nessun test fallito finale: Print Calculator 20/20, Lumì core 13/13, sprite mock OK.
+- Non testato: mobile reale 360px/screenshot, file Bambu/Orca reale, plate >64 MB.
+- Lumì: integrazione completa app.js/PNG/push non verificata a HEAD `63d6fb7`.
 
-## Aggiornamento mappa Graphify
-- SÌ - nuovi da indicizzare: `tests/print-calculator.test.mjs`, `daily_log.md`, `logs/2026-12-31_log.md`
+## 4. Punti da revisionare (priorità per Antigravity)
+- `print-core.js:parseGcodeHeader/parsePrintFile` — overlap testa+coda, plate reale >64 MB.
+- Lumì `pet-core.js`+`pet-sprites.js` — DOM, storage, rendering canvas, mobile reali.
+- Print/Lumì localStorage e PWA — limiti, backup/export, installazione iOS/Android.
 
-## Punti aperti / rischi per Antigravity
-- `app/print-calculator/print-core.js:parseGcodeHeader` overlap testa+coda 250-500KB: verificare config duplicata e summary coda su file reale
-- `app/print-calculator/print-core.js:parsePrintFile` plate >64MB con slice_info: warning non bloccante, da provare con .gcode.3mf reale grande
-- `app/print-calculator/app.js:refreshDeductionSummary` dialog live dipende da calculation globale; provare fallita/parziale su telefono
-- `app/print-calculator/service-worker.js` cache v0.1.1 con PNG: verificare installazione PWA e apple-touch-icon su iOS/Android reali
-- `app/print-calculator/app.css` 360px solo verifica statica Visione: overflow/touch da confermare su dispositivo reale
+## 5. Comando/Contesto di verifica
+- `node --test tests/print-calculator.test.mjs tests/pocket-pet.test.mjs`
+- Live Print: https://catarisano-portfolio.vercel.app/app/print-calculator/
