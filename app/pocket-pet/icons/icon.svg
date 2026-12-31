@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Virtual pet">
+  <rect width="512" height="512" rx="96" fill="#ff9fc6"/>
+  <rect x="56" y="56" width="400" height="400" rx="72" fill="#dff8ff"/>
+  <g shape-rendering="crispEdges">
+    <path d="M150 190 176 104l58 54M362 190l-26-86-58 54" fill="#c96f2e"/>
+    <path d="M166 176l12-42 28 28M346 176l-12-42-28 28" fill="#ffb6c9"/>
+    <ellipse cx="256" cy="276" rx="126" ry="112" fill="#c96f2e"/>
+    <ellipse cx="256" cy="270" rx="116" ry="102" fill="#f2a65a"/>
+    <path d="M218 176h18v34h-18zM248 170h18v38h-18zM278 176h18v34h-18z" fill="#c96f2e"/>
+    <ellipse cx="256" cy="326" rx="66" ry="42" fill="#fff3d6"/>
+    <ellipse cx="204" cy="264" rx="17" ry="24" fill="#2b2118"/><ellipse cx="308" cy="264" rx="17" ry="24" fill="#2b2118"/>
+    <rect x="196" y="250" width="10" height="10" fill="#fff"/><rect x="300" y="250" width="10" height="10" fill="#fff"/>
+    <ellipse cx="164" cy="306" rx="24" ry="13" fill="#ff8fab"/><ellipse cx="348" cy="306" rx="24" ry="13" fill="#ff8fab"/>
+    <path d="M242 306h28l-14 16z" fill="#ff7eb6"/>
+    <path d="M228 336q28 22 56 0" fill="none" stroke="#2b2118" stroke-width="10" stroke-linecap="round"/>
+    <path d="M188 376h136l-12 28H200z" fill="#2ec4b6"/><circle cx="256" cy="414" r="17" fill="#ffd94d"/>
+  </g>
+</svg>

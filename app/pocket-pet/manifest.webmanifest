@@ -1,0 +1,16 @@
+{
+  "name": "Lumì",
+  "short_name": "Lumì",
+  "description": "Virtual pet pixel art: nutri, gioca, lava e fai dormire il tuo animaletto.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff3d6",
+  "theme_color": "#ff9fc6",
+  "icons": [
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
