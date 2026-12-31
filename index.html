@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#04060b">
 <meta name="description" content="Portfolio di Giovanni Catarisano: app locali, senza account. I tuoi dati restano sul telefono.">
 <title>Giovanni&rsquo;s Portfolio — App locali, senza account</title>
-<link rel="icon" href="assets/favicon-192.png?v=26" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=26">
-<link rel="manifest" href="manifest.webmanifest?v=26">
+<link rel="icon" href="assets/favicon-192.png?v=27" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=27">
+<link rel="manifest" href="manifest.webmanifest?v=27">
 <meta property="og:title" content="Giovanni’s Portfolio">
 <meta property="og:description" content="App locali, senza account. I tuoi dati restano sul telefono.">
-<meta property="og:image" content="assets/og-logo.jpg?v=26">
+<meta property="og:image" content="assets/og-logo.jpg?v=27">
 <link rel="stylesheet" href="assets/design-system-hero.css">
-<link rel="stylesheet" href="assets/hero-3d.css?v=26">
-<link rel="stylesheet" href="assets/premium-fx.css?v=26">
+<link rel="stylesheet" href="assets/hero-3d.css?v=27">
+<link rel="stylesheet" href="assets/premium-fx.css?v=27">
 <script>try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||(sessionStorage.getItem("fxLoaderSeen")&&!location.search.includes("loader=1")))document.documentElement.classList.add("fx-loader-skip")}catch(e){document.documentElement.classList.add("fx-loader-skip")}</script>
 </head>
 <body>
 <div id="fxLoader" role="status" aria-label="Caricamento Giovanni's Portfolio"><div class="fx-loader__inner">
-<div class="fx-loader__stage" aria-hidden="true"><canvas id="fxLoaderCanvas" width="640" height="640"></canvas><img class="fx-loader__final" src="assets/logo-gc.webp?v=26" alt="" width="512" height="512"><span class="fx-loader__ring"></span></div>
+<div class="fx-loader__stage" aria-hidden="true"><canvas id="fxLoaderCanvas" width="640" height="640"></canvas><img class="fx-loader__final" src="assets/logo-gc.webp?v=27" alt="" width="512" height="512"><span class="fx-loader__ring"></span></div>
 <div class="fx-loader__mark">Giovanni&rsquo;s <span>Portfolio</span></div>
 <div class="fx-loader__line" aria-hidden="true"><i id="fxLoaderBar"></i></div>
 <p><span id="fxLoaderPct">0%</span> · Inizializza il silicio</p>
@@ -27,7 +27,7 @@
 </div></div>
 <noscript><style>#fxLoader{display:none}</style></noscript>
 <header class="header"><div class="shell header__inner">
-<a class="logo fx-logo" href="./" style="text-decoration:none"><img src="assets/logo-gc.webp?v=26" alt="" width="46" height="46"><span class="fx-logo__text">Giovanni&rsquo;s <span>Portfolio</span></span></a>
+<a class="logo fx-logo" href="./" style="text-decoration:none"><img src="assets/logo-gc.webp?v=27" alt="" width="46" height="46"><span class="fx-logo__text">Giovanni&rsquo;s <span>Portfolio</span></span></a>
 <nav class="nav" aria-label="Principale">
 <a href="#progetti">Progetti</a><a href="#come-funziona">Come funziona</a><a href="#privacy">Privacy locale</a>
 </nav><button class="fx-audio-btn" id="fxAudioBtn" type="button" aria-pressed="false" aria-label="Attiva o disattiva i suoni del sito">🔇 Audio off</button></div></header>
@@ -49,7 +49,7 @@
 
 <section class="section" id="progetti"><div class="shell">
 <h2 class="reveal">Progetti</h2>
-<p class="reveal">Cinque progetti: PDF Creator, Budget Casa, Lumì e Ping Play già provabili, Voice to Text in preparazione. Ogni scheda dice chiaramente cosa fa, cosa non fa e dove restano i dati.</p>
+<p class="reveal">Sei progetti: PDF Creator, Budget Casa, Lumì, Ping Play e Print Calculator già provabili, Voice to Text in preparazione. Ogni scheda dice chiaramente cosa fa, cosa non fa e dove restano i dati.</p>
 <search class="searchbar reveal">
 <label class="eyebrow" for="search">Cerca</label>
 <input id="search" type="search" placeholder="Cerca un progetto, per esempio PDF">
@@ -77,8 +77,8 @@
 </div></footer>
 
 <script>
-const ICONS={'foglio-pronto':'assets/icons/fogliopronto.svg','detto-fatto':'assets/icons/dettofatto.svg','quanto-resta':'assets/icons/quanto-resta.svg','pocket-pet':'assets/icons/lumi.png?v=26','ping-play':'assets/icons/ping-play.svg'};
-const CLASSES={'foglio-pronto':'card--foglio','detto-fatto':'card--detto','quanto-resta':'card--quanto','pocket-pet':'card--lumi','ping-play':'card--ping'};
+const ICONS={'foglio-pronto':'assets/icons/fogliopronto.svg','detto-fatto':'assets/icons/dettofatto.svg','quanto-resta':'assets/icons/quanto-resta.svg','pocket-pet':'assets/icons/lumi.png?v=27','ping-play':'assets/icons/ping-play.svg','print-calculator':'assets/icons/print-calculator.svg'};
+const CLASSES={'foglio-pronto':'card--foglio','detto-fatto':'card--detto','quanto-resta':'card--quanto','pocket-pet':'card--lumi','ping-play':'card--ping','print-calculator':'card--print'};
 let projects=[];
 function revealAll(){document.querySelectorAll('.reveal').forEach(el=>el.classList.add('is-visible'))}
 function card(p,i){
@@ -157,13 +157,13 @@ function render(q){
   document.getElementById('empty').hidden=list.length>0;
   revealAll();
 }
-fetch('data/projects.json?v=26',{cache:'no-store'}).then(r=>r.json()).then(d=>{projects=d;render('');})
+fetch('data/projects.json?v=27',{cache:'no-store'}).then(r=>r.json()).then(d=>{projects=d;render('');})
  .catch(()=>{document.getElementById('empty').hidden=false;document.getElementById('empty').textContent='Progetti non caricati. Ricarica la pagina.';});
 document.getElementById('search').addEventListener('input',e=>render(e.target.value));
 </script>
-<script src="assets/loader-3d.js?v=26"></script>
-<script src="assets/premium-fx.js?v=26"></script>
-<script src="assets/hero-controller.js?v=26"></script>
-<script type="module" src="assets/hero-3d.js?v=26"></script>
+<script src="assets/loader-3d.js?v=27"></script>
+<script src="assets/premium-fx.js?v=27"></script>
+<script src="assets/hero-controller.js?v=27"></script>
+<script type="module" src="assets/hero-3d.js?v=27"></script>
 </body>
 </html>

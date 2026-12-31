@@ -82,5 +82,23 @@
       "Checklist hotspot + PlayStation",
       "APK Android con scansione Wi-Fi"
     ]
+  },
+  {
+    "name": "Print Calculator",
+    "slug": "print-calculator",
+    "category": "Stampa 3D",
+    "status": "MVP locale",
+    "description": "Sai quanto costa davvero una stampa: importa il file slicerato Bambu Studio e stima costo e prezzo di vendita.",
+    "url": "app/print-calculator/",
+    "platform": "PWA",
+    "version": "0.1.0",
+    "page": "app/print-calculator/",
+    "features": [
+      "Import .gcode.3mf e .gcode locale",
+      "Bobine AMS e grammi rimasti",
+      "Elettricità, usura e fallimenti",
+      "Prezzo vendita consigliato",
+      "Scalata annullabile"
+    ]
   }
 ]

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="Print Calculator: importa il file slicerato Bambu Studio e stima costo reale e prezzo di vendita di una stampa 3D, tutto sul dispositivo.">
+<title>Print Calculator — Sai quanto costa davvero una stampa</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../#progetti">← Catalogo</a>
+  <span class="core-tag">CORE 06 · PRINT CALCULATOR</span>
+  <span class="ver">v0.1.0</span>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div>
+      <p class="kicker">Bambu Lab A1 · AMS · import locale</p>
+      <h1>Print<br>Calculator<span>.</span></h1>
+      <p class="payoff">Sai quanto costa davvero una stampa.</p>
+      <p class="lead">Importa il file slicerato <strong>.gcode.3mf</strong> o <strong>.gcode</strong> da Bambu Studio: grammi, tempo e slot AMS vengono letti sul dispositivo. Nessun upload, nessun account.</p>
+    </div>
+    <img class="hero-icon" src="icons/icon.svg" alt="" width="128" height="128">
+  </section>
+
+  <nav class="steps" aria-label="Flusso">
+    <span>1 Importa</span><span>2 Riepilogo piatto</span><span>3 Abbina bobine</span><span>4 Costi</span><span>5 Risultato</span>
+  </nav>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="importTitle">
+      <h2 id="importTitle">1 · Importa stampa</h2>
+      <label class="drop" id="dropZone">
+        <input id="fileInput" type="file" accept=".gcode.3mf,.3mf,.gcode,.gco">
+        <strong>Importa file slicerato</strong>
+        <small>.gcode.3mf · .gcode · resta sul dispositivo</small>
+        <span class="drop-btn">Scegli file</span>
+      </label>
+      <p class="note">In Bambu Studio: fai lo slicing, poi esporta il file slicerato del piatto. Un STL o un 3MF non slicerato non contiene grammi e tempo affidabili.</p>
+      <button type="button" class="ghost" id="manualBtn">Inserisci a mano</button>
+      <div id="manualBox" hidden>
+        <div class="form-grid">
+          <label>Nome stampa<input id="manualName" type="text" placeholder="Es. Supporto telefono"></label>
+          <label>Materiale<input id="manualType" type="text" value="PLA"></label>
+          <label>Colore<input id="manualColor" type="color" value="#e08a4c"></label>
+          <label>Grammi<input id="manualGrams" type="number" min="0" step="0.1" inputmode="decimal" placeholder="86"></label>
+          <label>Ore<input id="manualHours" type="number" min="0" step="0.1" inputmode="decimal" placeholder="4.5"></label>
+          <label>Strati<input id="manualLayers" type="number" min="0" step="1" inputmode="numeric" placeholder="214"></label>
+        </div>
+        <button type="button" class="primary" id="manualApply">Usa questi dati</button>
+      </div>
+      <p class="status" id="importStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="plateTitle">
+      <h2 id="plateTitle">2 · Riepilogo piatto</h2>
+      <div id="plateEmpty" class="empty">Nessuna stampa importata. I numeri compariranno qui dal tuo file, senza esempi finti.</div>
+      <div id="plateBox" hidden>
+        <img id="plateThumb" class="plate-thumb" alt="Anteprima piatto dal file slicerato" hidden>
+        <p class="file-name" id="fileName"></p>
+        <label id="plateSelectWrap" hidden>Piatto
+          <select id="plateSelect"></select>
+        </label>
+        <dl class="stats">
+          <div><dt>Tempo stimato</dt><dd id="statTime">—</dd></div>
+          <div><dt>Strati</dt><dd id="statLayers">—</dd></div>
+          <div><dt>Filamento totale</dt><dd id="statGrams">—</dd></div>
+          <div><dt>Slot rilevati</dt><dd id="statSlots">—</dd></div>
+        </dl>
+        <p class="note" id="plateWarnings"></p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="matchTitle">
+      <h2 id="matchTitle">3 · Abbina bobine</h2>
+      <p class="note">Ogni slot AMS va collegato a una bobina della libreria. Se manca o non basta, te lo dico prima di scalare grammi.</p>
+      <div id="slots" class="slots"><p class="empty">Importa una stampa per vedere gli slot.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="spoolsTitle">
+      <h2 id="spoolsTitle">Libreria bobine</h2>
+      <p class="note">Inserisci ogni bobina una volta: materiale, colore, peso iniziale, prezzo pagato e grammi rimasti. Resta tutto su questo dispositivo.</p>
+      <div id="spoolList" class="spool-list"></div>
+      <details class="spool-form-wrap" id="spoolFormWrap">
+        <summary>Aggiungi bobina</summary>
+        <form id="spoolForm" class="form-grid">
+          <input type="hidden" id="spoolId">
+          <label>Nome<input id="spoolName" required placeholder="Es. PLA rame"></label>
+          <label>Materiale
+            <select id="spoolMaterial">
+              <option>PLA</option><option>PETG</option><option>TPU</option><option>ABS</option><option>ASA</option><option>PLA Silk</option><option>Altro</option>
+            </select>
+          </label>
+          <label>Colore<input id="spoolColor" type="color" value="#e08a4c"></label>
+          <label>Peso iniziale (g)<input id="spoolInitial" type="number" min="1" step="1" value="1000" required></label>
+          <label>Prezzo pagato (€)<input id="spoolPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="19.99" required></label>
+          <label>Grammi rimasti<input id="spoolRemaining" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Come peso iniziale se nuova"></label>
+          <div class="form-actions">
+            <button type="submit" class="primary">Salva bobina</button>
+            <button type="button" class="ghost" id="spoolCancel">Annulla</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="costsTitle">
+      <h2 id="costsTitle">4 · Costi modificabili</h2>
+      <div class="form-grid">
+        <label>Elettricità (€/kWh)<input id="tariff" type="number" min="0" max="5" step="0.0001" inputmode="decimal"></label>
+        <label>Consumo A1 (W)<input id="watts" type="number" min="0" max="3000" step="1" inputmode="numeric"></label>
+        <label>Usura (€/ora)<input id="wear" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label>Margine fallimenti (%)<input id="failurePct" type="number" min="0" max="90" step="0.5" inputmode="decimal"></label>
+        <label>Margine vendita (%)<input id="marginPct" type="number" min="0" max="95" step="1" inputmode="decimal"></label>
+        <label>Arrotondamento prezzo
+          <select id="rounding"><option value="0.1">0,10 €</option><option value="0.5">0,50 €</option><option value="1">1,00 €</option></select>
+        </label>
+      </div>
+      <p class="note">Valore iniziale elettricità: <strong>0,32 €/kWh</strong>, stima media Italia modificabile. Preset prudente separato: riferimento ARERA Q4 2026 <strong>0,4343 €/kWh</strong> per cliente tipo vulnerabile, imposte incluse. Se conosci il prezzo variabile della tua bolletta, usa quello.</p>
+      <div class="row">
+        <button type="button" class="ghost" id="tariffItaly">Media Italia 0,32</button>
+        <button type="button" class="ghost" id="tariffArera">Preset ARERA 0,4343</button>
+      </div>
+      <p class="note">Consumo A1 PLA modificabile: 95 W medi dichiarati, circa 120 W in test indipendenti. Valore iniziale 110 W come stima intermedia.</p>
+      <label class="check"><input type="checkbox" id="laborEnabled"> Includi manodopera/post-lavorazione
+        <input id="laborCost" type="number" min="0" step="0.5" value="0" aria-label="Costo manodopera in euro">
+      </label>
+      <label class="check"><input type="checkbox" id="packagingEnabled"> Includi imballo
+        <input id="packagingCost" type="number" min="0" step="0.5" value="0" aria-label="Costo imballo in euro">
+      </label>
+      <details>
+        <summary>Come calcolato</summary>
+        <p>Filamento: grammi dello slicer per costo al grammo della bobina, supporti e spurghi inclusi nei grammi rilevati. Elettricità: ore × watt ÷ 1000 × €/kWh. Usura: ore × €/ora. Fallimenti: percentuale sul subtotale. Prezzo consigliato: costo stimato diviso per (1 − margine vendita), poi arrotondato. È una stima trasparente, non una garanzia di vendita.</p>
+      </details>
+    </section>
+
+    <section class="card result" aria-labelledby="resultTitle">
+      <h2 id="resultTitle">5 · Risultato</h2>
+      <div class="price"><span>Costo stimato</span><strong id="totalCost">—</strong></div>
+      <div class="price sale"><span>Prezzo vendita consigliato</span><strong id="salePrice">—</strong></div>
+      <ul class="breakdown" id="breakdown"></ul>
+      <p class="status" id="resultStatus" role="status" aria-live="polite"></p>
+      <button type="button" class="primary" id="saveQuoteBtn" disabled>Salva preventivo</button>
+      <div class="row">
+        <button type="button" class="ghost" id="printedBtn" disabled>Segna come stampato</button>
+        <button type="button" class="ghost" id="failedBtn" disabled>Segna fallita/parziale</button>
+      </div>
+      <p class="note">I grammi vengono scalati solo dopo conferma. Ogni scalata resta nello storico e si può annullare.</p>
+    </section>
+  </div>
+
+  <section class="card history" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">Preventivi e storico</h2>
+    <div id="historyList"><p class="empty">Nessun preventivo salvato su questo dispositivo.</p></div>
+    <div class="row">
+      <button type="button" class="ghost" id="exportBtn">Esporta dati locali</button>
+      <label class="ghost file-label">Importa dati<input id="importDataInput" type="file" accept="application/json" hidden></label>
+    </div>
+  </section>
+
+  <footer>
+    <p>Print Calculator · Giovanni's Portfolio — file, bobine e preventivi restano su questo dispositivo. Stime modificabili, nessun numero inventato dal file.</p>
+  </footer>
+</main>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Conferma</h2>
+  <div id="confirmBody"></div>
+  <label id="completionWrap" hidden>Percentuale completata (%)
+    <input id="completionPct" type="number" min="0" max="100" step="1" inputmode="numeric" value="50">
+  </label>
+  <label id="actualGramsWrap" hidden>oppure grammi realmente consumati (totale)
+    <input id="actualGrams" type="number" min="0" step="0.1" inputmode="decimal">
+  </label>
+  <div class="dialog-actions">
+    <button type="button" class="ghost" id="confirmCancel">Annulla</button>
+    <button type="button" class="primary" id="confirmAccept">Conferma</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>

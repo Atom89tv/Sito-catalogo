@@ -54,6 +54,7 @@ if (renderer) {
     { name: 'Budget Casa', code: 'CORE 03', sub: 'SECURE ENCLAVE', pos: new THREE.Vector3(3.2, 0, -4.8), color: 0x34d399, alt: 0xf59e0b, hex: '#34d399', altHex: '#f59e0b', type: 'budget' },
     { name: 'Lumì', code: 'CORE 04', sub: 'PIXEL MATRIX', pos: new THREE.Vector3(10.8, 0, 5.0), color: 0xf59e0b, alt: 0x38bdf8, hex: '#f59e0b', altHex: '#38bdf8', type: 'lumi' },
     { name: 'Ping Play', code: 'CORE 05', sub: 'RF TELEMETRY', pos: new THREE.Vector3(18.2, 0, -1.8), color: 0x39e6c3, alt: 0xb7f04a, hex: '#39e6c3', altHex: '#b7f04a', type: 'ping' },
+    { name: 'Print Calculator', code: 'CORE 06', sub: 'FILAMENT COST ENGINE', pos: new THREE.Vector3(23.2, 0, 4.6), color: 0xe08a4c, alt: 0x22d3ee, hex: '#e08a4c', altHex: '#22d3ee', type: 'print' },
   ];
 
   /* ---------- Key / Rim Studio Lighting ---------- */
@@ -159,7 +160,8 @@ if (renderer) {
     drawBus(CORES[1].pos, CORES[2].pos, 7, 'rgba(167,139,250,0.20)');
     drawBus(CORES[2].pos, CORES[3].pos, 7, 'rgba(52,211,153,0.20)');
     drawBus(CORES[3].pos, CORES[4].pos, 7, 'rgba(57,230,195,0.20)');
-    drawBus(CORES[4].pos, { x: 25, z: -1.8 }, 7, 'rgba(217,168,60,0.18)');
+    drawBus(CORES[4].pos, CORES[5].pos, 7, 'rgba(224,138,76,0.22)');
+    drawBus(CORES[5].pos, { x: 26.2, z: 4.6 }, 7, 'rgba(34,211,238,0.18)');
 
     // Fiducial crosshair marks around silicon die
     const drawFiducial = (fx, fy) => {
@@ -355,6 +357,18 @@ if (renderer) {
         g.roundRect((k - 3.5) * cell + 2, (r - 3.5) * cell + 2, cell - 4, cell - 4, 4);
         g.fill();
       }));
+    } else if (core.type === 'print') {
+      // Filament spool + euro: copper flange, cyan wound filament
+      g.strokeStyle = core.hex; g.lineWidth = 11;
+      g.beginPath(); g.arc(-16, 0, 66, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = core.altHex; g.lineWidth = 7;
+      [48, 36, 24].forEach((r) => { g.beginPath(); g.arc(-16, 0, r, 0, Math.PI * 2); g.stroke(); });
+      g.fillStyle = core.altHex;
+      g.beginPath(); g.arc(-16, 0, 11, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = core.altHex; g.lineWidth = 8; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(38, -34); g.quadraticCurveTo(78, -18, 70, 22); g.quadraticCurveTo(66, 48, 92, 62); g.stroke();
+      g.fillStyle = '#ffffff'; g.font = '800 54px Inter, system-ui, sans-serif';
+      g.textBaseline = 'middle'; g.fillText('€', 58, 44);
     } else {
       // Ping Play signal bars
       [34, 58, 86, 114, 142].forEach((h, i) => {
@@ -379,7 +393,7 @@ if (renderer) {
     return t;
   }
 
-  /* ---------- Build 5 Custom Architectural Cores ---------- */
+  /* ---------- Build 6 Custom Architectural Cores ---------- */
   const coreNodes = [];
   const basePlateGeo = new THREE.BoxGeometry(5.6, 0.34, 5.6);
   const rimFrameGeo = (w, t) => [
@@ -521,6 +535,49 @@ if (renderer) {
         }
       }
       anim.cells = cells;
+    } else if (core.type === 'print') {
+      // Filament Cost Engine: detailed spool, copper flanges, cyan wound filament
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, 0.24, 48), M.titanium);
+      cap.add(disc);
+      const spool = new THREE.Group();
+      spool.position.y = 0.18;
+      cap.add(spool);
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0x8a4b24, emissive: core.color, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.32 });
+      [0.12, 1.28].forEach((y) => {
+        const flange = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.58, 0.16, 56), copperMat);
+        flange.position.y = y;
+        spool.add(flange);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.045, 12, 72), ledMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = y;
+        spool.add(rim);
+        for (let i = 0; i < 6; i += 1) {
+          const a = (i / 6) * Math.PI * 2;
+          const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 20), M.cavity);
+          hole.position.set(Math.cos(a) * 1.02, y, Math.sin(a) * 1.02);
+          spool.add(hole);
+        }
+      });
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 1.24, 40), M.chrome);
+      hub.position.y = 0.7;
+      spool.add(hub);
+      for (let i = 0; i < 9; i += 1) {
+        const wind = new THREE.Mesh(new THREE.TorusGeometry(1.18 - (i % 3) * 0.05, 0.075, 12, 72), i % 3 === 0 ? ledMat : altLedMat);
+        wind.rotation.x = Math.PI / 2;
+        wind.position.y = 0.3 + i * 0.1;
+        spool.add(wind);
+      }
+      const strand = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.055, 0.055), altLedMat);
+      strand.position.set(1.85, 1.02, 0.55);
+      strand.rotation.z = -0.32;
+      strand.rotation.y = -0.45;
+      cap.add(strand);
+      const euroRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 12, 48), M.gold);
+      euroRing.position.set(1.55, 0.52, -1.25);
+      euroRing.rotation.x = Math.PI / 2.6;
+      cap.add(euroRing);
+      anim.spool = spool;
+      anim.strand = strand;
     } else {
       // Ping Play RF Telemetry: concentric waveguide rings + 5 ascending signal bars + radar arm
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, 0.24, 48), M.titanium);
@@ -576,7 +633,9 @@ if (renderer) {
     new THREE.Vector3(10.8, 0.16, 5.0),
     new THREE.Vector3(14.5, 0.16, 1.6),
     new THREE.Vector3(18.2, 0.16, -1.8),
-    new THREE.Vector3(24.5, 0.16, -1.8),
+    new THREE.Vector3(20.8, 0.16, 1.4),
+    new THREE.Vector3(23.2, 0.16, 4.6),
+    new THREE.Vector3(26.0, 0.16, 4.6),
   ];
   const busCurve = new THREE.CatmullRomCurve3(busPoints, false, 'centripetal');
 
@@ -845,7 +904,7 @@ if (renderer) {
     const pulseScale = 2.6 + Math.sin(t * 6.0) * 0.45;
     headSprite.scale.set(pulseScale, pulseScale, 1);
 
-    // Animate all 5 Cores (elevation, LED energy, holographic plaque billboard, custom sub-animations)
+    // Animate all 6 Cores (elevation, LED energy, holographic plaque billboard, custom sub-animations)
     coreNodes.forEach((node, i) => {
       const visited = i < activeIdx;
       const isCurrent = i === activeIdx;
@@ -886,6 +945,10 @@ if (renderer) {
         node.anim.cells.forEach((c, ci) => {
           c.position.y = 0.2 + Math.sin(t * 3.0 + ci * 0.4) * 0.03 * node.energy;
         });
+      }
+      if (node.anim.spool) {
+        node.anim.spool.rotation.y = t * (0.35 + node.energy * 0.9);
+        if (node.anim.strand) node.anim.strand.position.y = 1.02 + Math.sin(t * 2.4) * 0.05 * node.energy;
       }
       if (node.anim.sweep) {
         node.anim.sweep.rotation.y = -t * 1.85;

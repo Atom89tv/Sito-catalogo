@@ -17,6 +17,7 @@
     { short: '03 Budget', tag: 'CORE 03 // SECURE ENCLAVE', accent: '#34d399' },
     { short: '04 Lumì', tag: 'CORE 04 // PIXEL MATRIX', accent: '#f59e0b' },
     { short: '05 Ping', tag: 'CORE 05 // RF TELEMETRY', accent: '#39e6c3' },
+    { short: '06 Print', tag: 'CORE 06 // FILAMENT COST ENGINE', accent: '#e08a4c' },
   ];
 
   var scenes = [
@@ -25,6 +26,7 @@
     ['Budget Casa.', 'Segna entrate, spese e bollette, controlla quanto resta e metti da parte soldi nel salvadanaio.', 'app/quanto-resta/'],
     ['Lumì.', 'Gioco virtual pet pixel art: scegli un animaletto e nutrilo, fallo giocare, lavalo e mettilo a dormire.', 'app/pocket-pet/'],
     ['Ping Play.', "Giocchi con l'hotspot del telefono? Misura ping reale, download e upload in casa e ottimizza la PlayStation.", 'app/ping-play/'],
+    ['Print Calculator.', 'Sai quanto costa davvero una stampa: importa il file slicerato Bambu Studio e stima costo e prezzo di vendita.', 'app/print-calculator/'],
   ];
 
   var current = 0;
@@ -35,7 +37,7 @@
   var vel = 0;
   var dockBtns = [];
 
-  window.HeroJourney = { progress: 0, sceneCount: scenes.length, version: 'v26', activeIndex: 0 };
+  window.HeroJourney = { progress: 0, sceneCount: scenes.length, version: 'v27', activeIndex: 0 };
 
   function setHeight() {
     sec.style.height = reduced ? '100svh' : ((scenes.length + 1) * 165) + 'svh';
@@ -173,7 +175,7 @@
   loop();
   window.addEventListener('resize', setHeight, { passive: true });
 
-  fetch('data/projects.json?v=26', { cache: 'no-store' })
+  fetch('data/projects.json?v=27', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       if (Array.isArray(d) && d.length) {

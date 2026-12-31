@@ -29,7 +29,7 @@ html.fx-loader-skip #fxLoader{display:none}
 #pcCanvas{transform:scale(1.015) translate3d(calc(var(--px)*-6px),calc(var(--py)*-4px),0)}
 .pc-copy{transform:translateY(-50%) translate3d(calc(var(--px)*10px),calc(var(--py)*7px),0);will-change:transform}
 @media(max-width:700px){.pc-copy{transform:translate3d(calc(var(--px)*5px),calc(var(--py)*4px),0)}}
-.card--lumi{--accent:#f59e0b}.card--ping{--accent:#39e6c3}
+.card--lumi{--accent:#f59e0b}.card--ping{--accent:#39e6c3}.card--print{--accent:#e08a4c}
 .card{transform-style:preserve-3d}
 .card.fx-tilting{transition:transform .18s ease-out,border-color .35s}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 42%);opacity:0;transition:opacity .35s}
