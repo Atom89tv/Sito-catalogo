@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lumì</title>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lumì v0.2.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:linear-gradient(#7dd3fc,#fef3c7);color:#1f2937;min-height:100svh}
 main{width:min(520px,100% - 24px);margin:auto;padding:22px 0 36px}h1{text-align:center;letter-spacing:-.04em}
@@ -19,38 +19,52 @@ select,input{width:100%;min-height:50px;border:3px solid #1f2937;border-radius:1
 .room.bath{background:linear-gradient(#a5f3fc 0 58%,#e0f2fe 58%)}
 .room.bedroom{background:linear-gradient(#c4b5fd 0 58%,#8b5cf6 58%)}
 .room.dark{filter:brightness(.42) saturate(.75)}
-.roomlabel{position:absolute;right:16px;bottom:14px;background:#fff;border:3px solid #1f2937;border-radius:999px;padding:6px 11px;font-weight:900}
-</style></head><body><main><h1>🐾 Lumì</h1><section class="card">
+.poops{position:absolute;left:16px;bottom:14px;font-size:24px;letter-spacing:2px}.foods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}.foods button{min-height:48px;padding:6px 2px;font-size:14px}button:disabled{opacity:.45;box-shadow:none}.roomlabel{position:absolute;right:16px;bottom:14px;background:#fff;border:3px solid #1f2937;border-radius:999px;padding:6px 11px;font-weight:900}
+</style></head><body><main><h1>🐾 Lumì <small>v0.2.0</small></h1><section class="card">
 <div id="setup"><label>Animaletto<select id="species"><option value="cat">Gattino</option><option value="dog">Cagnolino</option><option value="bunny">Coniglietto</option></select></label>
 <label>Nome<input id="name" value="Pippo" maxlength="18"></label><button id="start" style="width:100%">Inizia</button></div>
-<div id="game" hidden><div class="room garden" id="room"><div class="sun"></div><div class="bubble" id="bubble">Ciao!</div><canvas class="pet" id="pet" width="48" height="48"></canvas><div class="roomlabel" id="roomLabel">Giardino</div></div>
+<div id="game" hidden><div class="room garden" id="room"><div class="sun"></div><div class="bubble" id="bubble">Ciao!</div><canvas class="pet" id="pet" width="48" height="48"></canvas><div class="poops" id="poops" aria-label="Bisognini"></div><div class="roomlabel" id="roomLabel">Giardino</div></div>
 <h2 id="title"></h2><div class="stats" id="stats"></div>
-<div class="actions"><button data-act="feed">🍎 Nutri</button><button data-act="play">⚽ Gioca</button><button data-act="wash">🫧 Lava</button><button data-act="sleep">🌙 Dormi</button><button id="light">💡 Luce</button></div>
+<div class="foods" aria-label="Scegli cibo"><button data-food="base">🍚 Pappa</button><button data-food="favorite">⭐ Preferito</button><button data-food="fruit">🍎 Frutta</button><button data-food="sweet">🍬 Dolce</button></div>
+<div class="actions"><button data-act="pet">🤲 Carezza</button><button data-act="play">⚽ Gioca</button><button data-act="wash">🫧 Lava</button><button data-act="sleep" id="sleepBtn">🌙 Dormi</button><button id="light">💡 Luce</button></div>
 <p class="small">Si salva sul telefono e i bisogni cambiano anche a gioco chiuso.</p><button id="reset">Nuovo animaletto</button></div>
 </section></main>
-<script>
-const $=s=>document.querySelector(s);let pet=JSON.parse(localStorage.getItem('pocketPet')||'null');
-const clamp=v=>Math.max(0,Math.min(100,v));
-function save(){pet.updated=Date.now();localStorage.setItem('pocketPet',JSON.stringify(pet));render()}
-function tick(){if(!pet)return;const h=(Date.now()-pet.updated)/3600000;pet.hunger=clamp(pet.hunger-h*4);pet.happy=clamp(pet.happy-h*3);pet.clean=clamp(pet.clean-h*2);pet.energy=clamp(pet.energy-h*3);pet.updated=Date.now()}
+<script type="module">
+import {createPet,hatchPet,migrateSave,applyOfflineDecay,feedPet,washPet,petPet,setSleeping,miniGameReward,stageForLevel,FAVORITE_FOOD} from './pet-core.js?v=1';
+const $=s=>document.querySelector(s);
+let pet=migrateSave(localStorage.getItem('pocketPet'));
+let lightOff=false;
+const roomNames={kitchen:'Cucina',garden:'Giardino',bath:'Bagno',bedroom:'Camera'};
+const stageNames={egg:'Uovo',baby:'Cucciolo',young:'Giovane',adult:'Adulto'};
+function save(){localStorage.setItem('pocketPet',JSON.stringify(pet));render()}
 function draw(){const c=$('#pet'),x=c.getContext('2d');x.clearRect(0,0,48,48);const col={cat:'#fb923c',dog:'#d6a15f',bunny:'#f9a8d4'}[pet.species];
  const px=(a,b,w,h,col2)=>{x.fillStyle=col2||col;x.fillRect(a,b,w,h)};
  if(pet.species==='bunny'){px(14,2,6,16);px(28,2,6,16);px(16,5,2,10,'#fff');px(30,5,2,10,'#fff')}
  else if(pet.species==='cat'){px(10,8,8,10);px(30,8,8,10)}
  else{px(7,14,8,16,'#92400e');px(33,14,8,16,'#92400e')}
- px(10,14,28,24);px(14,36,7,7);px(27,36,7,7);px(16,23,4,5,'#111827');px(28,23,4,5,'#111827');px(22,29,4,3,'#be123c');px(18,33,12,2,'#111827');px(12,29,5,3,'#fda4af');px(31,29,5,3,'#fda4af');}
-function render(){if(!pet)return;$('#setup').hidden=true;$('#game').hidden=false;$('#title').textContent=`${pet.name} · Livello ${pet.level}`;
- const rows=[['Fame',pet.hunger],['Felicità',pet.happy],['Pulizia',pet.clean],['Energia',pet.energy]];
- $('#stats').innerHTML=rows.map(r=>`<div class="stat"><span>${r[0]}</span><div class="bar"><div class="fill" style="width:${r[1]}%"></div></div><span>${Math.round(r[1])}</span></div>`).join('');draw()}
-$('#start').onclick=()=>{pet={species:$('#species').value,name:$('#name').value||'Pippo',hunger:75,happy:75,clean:80,energy:80,level:1,xp:0,updated:Date.now()};save()};
-const rooms={feed:['kitchen','Cucina'],play:['garden','Giardino'],wash:['bath','Bagno'],sleep:['bedroom','Camera']};
-document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{tick();const a=b.dataset.act;const room=document.getElementById('room');room.className='room '+rooms[a][0]+(a==='sleep'?' dark':'');document.getElementById('roomLabel').textContent=rooms[a][1];
- if(a==='feed'){pet.hunger=clamp(pet.hunger+28);pet.clean=clamp(pet.clean-4);$('#bubble').textContent='Yum! Grazie!'}
- if(a==='play'){pet.happy=clamp(pet.happy+25);pet.energy=clamp(pet.energy-14);pet.hunger=clamp(pet.hunger-8);$('#bubble').textContent='Ancora! Ancora!'}
- if(a==='wash'){pet.clean=100;pet.happy=clamp(pet.happy+6);$('#bubble').textContent='Profumo di pulito!'}
- if(a==='sleep'){pet.energy=100;pet.hunger=clamp(pet.hunger-10);$('#bubble').textContent='Zzz… riposato!'}
- pet.xp+=10;if(pet.xp>=50){pet.xp=0;pet.level++;$('#bubble').textContent='Livello su!'}save()});
-document.getElementById('light').onclick=()=>{const room=document.getElementById('room');room.classList.toggle('dark');document.getElementById('bubble').textContent=room.classList.contains('dark')?'Zzz… luce spenta':'Buongiorno! Luce accesa'};
+ px(10,14,28,24);px(14,36,7,7);px(27,36,7,7);
+ if(pet.sleeping){px(15,25,6,2,'#111827');px(27,25,6,2,'#111827')}else{px(16,23,4,5,'#111827');px(28,23,4,5,'#111827')}
+ px(22,29,4,3,'#be123c');px(18,33,12,2,'#111827');px(12,29,5,3,'#fda4af');px(31,29,5,3,'#fda4af');}
+function render(){if(!pet)return;$('#setup').hidden=true;$('#game').hidden=false;
+ $('#title').textContent=`${pet.name} · Livello ${pet.level} · ${stageNames[stageForLevel(pet)]}`;
+ const rows=[['Fame',pet.hunger],['Felicità',pet.happiness],['Pulizia',pet.cleanliness],['Energia',pet.energy]];
+ $('#stats').innerHTML=rows.map(r=>`<div class="stat"><span>${r[0]}</span><div class="bar"><div class="fill" style="width:${r[1]}%"></div></div><span>${Math.round(r[1])}</span></div>`).join('');
+ const room=$('#room');room.className='room '+pet.room+((pet.sleeping||lightOff)?' dark':'');
+ $('#roomLabel').textContent=roomNames[pet.room];$('#poops').textContent='💩'.repeat(pet.poops||0);
+ $('#sleepBtn').textContent=pet.sleeping?'☀️ Sveglia':'🌙 Dormi';
+ document.querySelectorAll('[data-food],[data-act="pet"],[data-act="play"],[data-act="wash"]').forEach(b=>b.disabled=pet.sleeping);
+ if(pet.bellyAche)$('#bubble').textContent='Mal di pancia… serve frutta 🍎';
+ draw()}
+$('#start').onclick=()=>{pet=hatchPet(createPet({species:$('#species').value,name:$('#name').value||'Pippo'}));save();$('#bubble').textContent='Ciao! Sono nato! 🐣'};
+document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{const r=feedPet(pet,b.dataset.food);pet=r.state;
+ $('#bubble').textContent=!r.ok?(r.reason==='belly-ache'?'Basta dolci, mal di pancia!':'Ora non posso mangiare'):(b.dataset.food==='favorite'?`Il mio preferito: ${FAVORITE_FOOD[pet.species]}! ❤️`:'Yum! Grazie!');save()});
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+ if(a==='pet'){const r=petPet(pet);pet=r.state;$('#bubble').textContent=r.ok?'Fusa e coccole! ❤️':'Aspetta un attimo…'}
+ if(a==='play'){const score=5+Math.floor(Math.random()*11);pet={...miniGameReward(pet,score),room:'garden'};$('#bubble').textContent=`Che gioco! Punti ${score} · record ${pet.bestScore}`}
+ if(a==='wash'){pet=washPet(pet);$('#bubble').textContent='Profumo di pulito! 🫧'}
+ if(a==='sleep'){pet=setSleeping(pet,!pet.sleeping);$('#bubble').textContent=pet.sleeping?'Zzz… buonanotte':'Buongiorno! Riposato!'}
+ save()});
+$('#light').onclick=()=>{lightOff=!lightOff;$('#bubble').textContent=lightOff?'Zzz… luce spenta':'Buongiorno! Luce accesa';render()};
 $('#reset').onclick=()=>{if(confirm('Creare un nuovo animaletto?')){localStorage.removeItem('pocketPet');location.reload()}};
-if(pet){tick();save()}
+if(pet){pet=applyOfflineDecay(pet);save();if(pet.sleeping)$('#bubble').textContent='Zzz… sta dormendo'}
 </script></body></html>
