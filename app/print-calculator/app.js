@@ -1,8 +1,8 @@
 import {
-  parsePrintFile, createManualPrint, createSpool, suggestSpoolMatches,
+  parsePrintFile, createManualPrint, createSpool, updateSpool, resolveActualGramsBySlot, suggestSpoolMatches,
   calculatePrintCost, createQuote, confirmPrintOutcome, undoPrintOutcome,
   createInitialState, deserializeState, serializeState
-} from './print-core.js?v=1';
+} from './print-core.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
@@ -30,8 +30,13 @@ function load() {
   return { core: createInitialState(), archivedIds: [] };
 }
 function save() {
-  wrapper.core = state;
-  localStorage.setItem(KEY, JSON.stringify({ core: JSON.parse(serializeState(state)), archivedIds: wrapper.archivedIds }));
+  try {
+    wrapper.core = state;
+    localStorage.setItem(KEY, JSON.stringify({ core: JSON.parse(serializeState(state)), archivedIds: wrapper.archivedIds }));
+  } catch (err) {
+    const el = $('resultStatus');
+    if (el) el.textContent = 'Salvataggio locale non riuscito: ' + err.message;
+  }
 }
 function profile() {
   let p = state.printerProfiles.find(x => x.id === 'bambu-a1-pla') || state.printerProfiles[0];
@@ -328,7 +333,7 @@ document.addEventListener('click', e=>{
     if (!spool) return;
     if (actBtn.dataset.act==='edit') {
       $('spoolId').value=spool.id; $('spoolName').value=spoolName(spool);
-      $('spoolMaterial').value=['PLA','PETG','TPU','ABS','ASA'].includes(spool.material)?spool.material:'Altro';
+      $('spoolMaterial').value=['PLA','PETG','TPU','ABS','ASA','PLA Silk','Altro'].includes(spool.material)?spool.material:(spool.materialBase==='ALTRO'?'Altro':'PLA');
       $('spoolColor').value=spool.color||'#e08a4c'; $('spoolInitial').value=spool.initialNetGrams;
       $('spoolPrice').value=spool.purchasePriceEur; $('spoolRemaining').value=spool.remainingGrams;
       $('spoolFormWrap').open=true; $('spoolFormWrap').scrollIntoView({behavior:'smooth'});
@@ -366,18 +371,18 @@ $('spoolForm').addEventListener('submit', e=>{
   const data = {
     id: id || undefined,
     brand: $('spoolName').value.trim(),
-    material: $('spoolMaterial').value === 'Altro' ? 'PLA' : $('spoolMaterial').value.replace(' ',''),
+    material: $('spoolMaterial').value,
     color: $('spoolColor').value,
     initialNetGrams: initial,
     remainingGrams: remainingRaw==='' ? initial : parseFloat(remainingRaw),
     purchasePriceEur: parseFloat($('spoolPrice').value)||0,
     amsSlot: pendingSlot || undefined
   };
-  const spool = createSpool(data);
   if (id) {
     const i = state.spools.findIndex(s=>s.id===id);
-    if (i>=0) state.spools[i] = {...state.spools[i], ...spool};
-  } else state.spools.push(spool);
+    if (i>=0) state.spools[i] = updateSpool(state.spools[i], data);
+  } else state.spools.push(createSpool(data));
+  const spool = state.spools.find(s=>s.id===(id||data.id)) || state.spools[state.spools.length-1];
   if (pendingSlot) { assignments[pendingSlot]=spool.id; pendingSlot=null; }
   currentQuoteId=null;
   save(); e.target.reset(); $('spoolId').value=''; $('spoolInitial').value=1000;
@@ -387,8 +392,8 @@ $('spoolCancel').addEventListener('click', ()=>{ $('spoolForm').reset(); $('spoo
 
 ['tariff','watts','wear','failurePct','marginPct','rounding','laborEnabled','laborCost','packagingEnabled','packagingCost']
   .forEach(id=>$(id).addEventListener('input', ()=>{ readSettings(); currentQuoteId=null; renderResult(); }));
-$('tariffItaly').addEventListener('click', ()=>{ $('tariff').value='0.32'; state.settings.electricityPreset='italia-media-stima'; readSettings(); renderResult(); });
-$('tariffArera').addEventListener('click', ()=>{ $('tariff').value='0.4343'; state.settings.electricityPreset='arera-2026-q4'; readSettings(); renderResult(); });
+$('tariffItaly').addEventListener('click', ()=>{ $('tariff').value='0.32'; state.settings.electricityPreset='italia-media-stima'; currentQuoteId=null; readSettings(); renderResult(); });
+$('tariffArera').addEventListener('click', ()=>{ $('tariff').value='0.4343'; state.settings.electricityPreset='arera-2026-q4'; currentQuoteId=null; readSettings(); renderResult(); });
 
 $('saveQuoteBtn').addEventListener('click', ()=>{
   const q = ensureQuote();
@@ -408,14 +413,9 @@ $('failedBtn').addEventListener('click', ()=>{
   openDialog('Segna fallita o parziale', `<p>Indica percentuale completata oppure grammi reali consumati in totale. Se inserisci i grammi reali, vengono ripartiti in proporzione tra gli slot.</p><ul>${deductionSummary(50)}</ul>`, ()=>{
     try {
       const q = ensureQuote();
-      const actualTotal = parseFloat($('actualGrams').value);
       const percent = Math.min(100, Math.max(0, parseFloat($('completionPct').value)||0));
-      let actualGramsBySlot = {};
-      if (actualTotal>0) {
-        const lines = calculation.filamentLines.filter(l=>l.spoolId && l.grams!=null);
-        const total = lines.reduce((a,l)=>a+l.grams,0);
-        for (const l of lines) actualGramsBySlot[l.slot] = total>0 ? actualTotal*l.grams/total : 0;
-      }
+      const lines = calculation.filamentLines.filter(l=>l.spoolId && l.grams!=null);
+      const actualGramsBySlot = resolveActualGramsBySlot(lines, { completionPercent: percent, actualGramsRaw: $('actualGrams').value });
       state = confirmPrintOutcome(state, q.id, { outcome:'failed', completionPercent:percent, actualGramsBySlot }).state;
       currentQuoteId=null; save(); renderAll();
       $('resultStatus').textContent='Esito fallito/parziale registrato e grammi scalati. Annullabile dallo storico.';

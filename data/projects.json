@@ -91,7 +91,7 @@
     "description": "Sai quanto costa davvero una stampa: importa il file slicerato Bambu Studio e stima costo e prezzo di vendita.",
     "url": "app/print-calculator/",
     "platform": "PWA",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "page": "app/print-calculator/",
     "features": [
       "Import .gcode.3mf e .gcode locale",

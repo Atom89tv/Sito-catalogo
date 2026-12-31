@@ -4,7 +4,7 @@
  * Works in modern browsers and Node 20+. No network, upload or code execution.
  */
 
-export const PRINT_CALCULATOR_VERSION = "0.1.0";
+export const PRINT_CALCULATOR_VERSION = "0.1.1";
 
 export const DEFAULT_SETTINGS = Object.freeze({
   currency: "EUR",
@@ -103,7 +103,8 @@ const DEFAULT_LIMITS = Object.freeze({
   maxZipCompressionRatio: 200,
   maxTextEntryBytes: 8 * 1024 * 1024,
   maxGcodeHeaderBytes: 2 * 1024 * 1024,
-  maxThumbnailBytes: 4 * 1024 * 1024
+  maxThumbnailBytes: 4 * 1024 * 1024,
+  maxPlateGcodeBytes: 64 * 1024 * 1024
 });
 
 const MATERIAL_DENSITY_G_CM3 = Object.freeze({
@@ -163,6 +164,14 @@ function normalizeMaterial(value) {
   if (material.includes("NYLON") || /(^|\s)PA(\d|\s|$)/.test(material)) return "PA";
   if (material.includes("PC")) return "PC";
   return material;
+}
+
+function normalizeMaterialBase(value, fallback = "") {
+  const raw = cleanString(value, 80);
+  if (!raw) return normalizeMaterial(fallback);
+  const upper = raw.toUpperCase();
+  if (upper === "ALTRO" || upper === "OTHER") return "ALTRO";
+  return normalizeMaterial(raw);
 }
 
 function normalizeColor(value) {
@@ -340,7 +349,12 @@ export function parseGcodeHeader(gcodeText) {
   const headerEnd = text.indexOf("HEADER_BLOCK_END");
   const configEnd = text.indexOf("CONFIG_BLOCK_END");
   const usefulEnd = Math.max(headerEnd, configEnd);
-  const scoped = usefulEnd >= 0 ? text.slice(0, Math.min(text.length, usefulEnd + 2000)) : text.slice(0, 250000);
+  const headTailLimit = 250000;
+  const scoped = text.length > headTailLimit * 2
+    ? `${text.slice(0, headTailLimit)}\n${text.slice(-headTailLimit)}`
+    : usefulEnd >= 0
+      ? text.slice(0, Math.min(text.length, usefulEnd + 2000))
+      : text;
   const config = parseConfigAssignments(scoped);
 
   const find = (...patterns) => {
@@ -744,11 +758,40 @@ export async function parsePrintFile({ name = "", data, type = "" } = {}, option
       const gcodeEntry = plateGcodeEntries.find((entry) => Number(entry.name.match(/plate_(\d+)\.gcode$/i)?.[1]) === index);
       let gcode = { filaments: [] };
       if (gcodeEntry) {
-        const bytes = await zip.readEntry(gcodeEntry, Math.max(limits.maxGcodeHeaderBytes, Math.min(gcodeEntry.uncompressedSize, 64 * 1024 * 1024)));
-        const headerBytes = bytes.slice(0, limits.maxGcodeHeaderBytes);
-        gcode = parseGcodeHeader(new TextDecoder().decode(headerBytes));
-        if (gcodeEntry.uncompressedSize > limits.maxGcodeHeaderBytes && !gcode.filaments.length) {
-          warnings.push({ code: "GCODE_HEADER_LIMIT", message: `Piatto ${index}: letta solo intestazione G-code per sicurezza.` });
+        const maxPlateBytes = limits.maxPlateGcodeBytes ?? 64 * 1024 * 1024;
+        try {
+          const bytes = await zip.readEntry(gcodeEntry, maxPlateBytes);
+          const headTailLimit = 250000;
+          const scopedBytes = bytes.byteLength > headTailLimit * 2
+            ? (() => {
+                const joined = new Uint8Array(headTailLimit * 2 + 1);
+                joined.set(bytes.slice(0, headTailLimit), 0);
+                joined[headTailLimit] = 10;
+                joined.set(bytes.slice(-headTailLimit), headTailLimit + 1);
+                return joined;
+              })()
+            : bytes;
+          gcode = parseGcodeHeader(new TextDecoder().decode(scopedBytes));
+        } catch (error) {
+          const sliceHasGramsAndTime = Boolean(
+            slicePlate.filaments?.length &&
+            slicePlate.filaments.every((filament) => filament.grams !== null && filament.grams !== undefined) &&
+            slicePlate.predictionSeconds !== null &&
+            slicePlate.predictionSeconds !== undefined
+          );
+          if (error?.code === "ZIP_ENTRY_TOO_LARGE" || gcodeEntry.uncompressedSize > maxPlateBytes) {
+            warnings.push({
+              code: "GCODE_ENTRY_TOO_LARGE",
+              message: sliceHasGramsAndTime
+                ? `Piatto ${index}: G-code troppo grande da leggere; usati grammi e tempo da slice_info.`
+                : `Piatto ${index}: G-code troppo grande da leggere e slice_info assente o incompleto; dati mancanti da inserire manualmente.`
+            });
+          } else {
+            warnings.push({
+              code: "GCODE_ENTRY_UNREADABLE",
+              message: `Piatto ${index}: G-code non leggibile; usati solo metadati disponibili, senza inventare grammi o tempo.`
+            });
+          }
         }
       }
       const filaments = mergeFilaments(slicePlate.filaments || [], gcode.filaments || []);
@@ -890,14 +933,17 @@ export function createManualPrint({
 export function createSpool(input = {}) {
   const initialNetGrams = positiveNumber(input.initialNetGrams ?? input.netGrams, 1000);
   const remainingGrams = clamp(finiteNumber(input.remainingGrams, initialNetGrams), 0, initialNetGrams * 2);
+  const material = cleanString(input.material || "PLA", 80) || "PLA";
+  const materialBase = normalizeMaterialBase(input.materialBase || material);
   return {
     id: cleanString(input.id || globalThis.crypto?.randomUUID?.() || `spool-${Date.now()}`, 100),
     brand: cleanString(input.brand || "", 100),
-    material: normalizeMaterial(input.material || "PLA"),
+    material,
+    materialBase,
     colorName: cleanString(input.colorName || "", 80),
     color: normalizeColor(input.color || ""),
     diameterMm: positiveNumber(input.diameterMm, 1.75),
-    densityGCm3: positiveNumber(input.densityGCm3, MATERIAL_DENSITY_G_CM3[normalizeMaterial(input.material || "PLA")] || 1.24),
+    densityGCm3: positiveNumber(input.densityGCm3, MATERIAL_DENSITY_G_CM3[materialBase] || 1.24),
     initialNetGrams,
     tareGrams: Math.max(0, finiteNumber(input.tareGrams, 0)),
     remainingGrams: round(remainingGrams, 3),
@@ -910,6 +956,52 @@ export function createSpool(input = {}) {
     openedAt: cleanString(input.openedAt || "", 40),
     notes: cleanString(input.notes || "", 500)
   };
+}
+
+export function updateSpool(existing = {}, input = {}) {
+  const base = createSpool(existing);
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(input || {})) {
+    if (value === undefined) continue;
+    if (key === "amsSlot" && value === null) continue;
+    merged[key] = value;
+  }
+  if (input?.material !== undefined && input?.materialBase === undefined) {
+    merged.materialBase = normalizeMaterialBase(input.material);
+  }
+  if (input?.materialBase !== undefined && input?.material === undefined) {
+    merged.material = base.material;
+    merged.materialBase = normalizeMaterialBase(input.materialBase, base.material);
+  }
+  if (input?.amsSlot === undefined || input?.amsSlot === null) {
+    merged.amsSlot = base.amsSlot;
+  }
+  return createSpool(merged);
+}
+
+export function resolveActualGramsBySlot(lines = [], { completionPercent = 100, actualGramsRaw = "" } = {}) {
+  const percent = clamp(finiteNumber(completionPercent, 100), 0, 100);
+  const assigned = (lines || []).filter((line) => line && line.slot !== undefined && line.spoolId);
+  const result = {};
+  const hasActual = actualGramsRaw !== "" && actualGramsRaw !== null && actualGramsRaw !== undefined;
+  if (!hasActual) {
+    for (const line of assigned) {
+      result[line.slot] = round(Math.max(0, finiteNumber(line.grams, 0)) * percent / 100, 3);
+    }
+    return result;
+  }
+  const actualTotal = Math.max(0, finiteNumber(actualGramsRaw, 0));
+  if (actualTotal === 0) {
+    for (const line of assigned) result[line.slot] = 0;
+    return result;
+  }
+  const totalPlanned = assigned.reduce((sum, line) => sum + Math.max(0, finiteNumber(line.grams, 0)), 0);
+  for (const line of assigned) {
+    const planned = Math.max(0, finiteNumber(line.grams, 0));
+    const share = totalPlanned > 0 ? planned / totalPlanned : 1 / Math.max(1, assigned.length);
+    result[line.slot] = round(actualTotal * share, 3);
+  }
+  return result;
 }
 
 export function createPrinterProfile(input = {}) {
@@ -950,10 +1042,10 @@ export function suggestSpoolMatches(filaments = [], spools = []) {
         score += 50;
         reasons.push("slot AMS");
       }
-      if (filament.material && spool.material === normalizeMaterial(filament.material)) {
+      if (filament.material && (spool.materialBase || normalizeMaterialBase(spool.material)) === normalizeMaterialBase(filament.material)) {
         score += 35;
         reasons.push("materiale");
-      } else if (filament.material && spool.material) {
+      } else if (filament.material && (spool.materialBase || spool.material)) {
         score -= 60;
         reasons.push("materiale diverso");
       }
@@ -1025,7 +1117,7 @@ export function calculatePrintCost({
           message: `Slot ${filament.slot}: residuo bobina ${spool.remainingGrams} g inferiore a ${grams} g richiesti.`
         });
       }
-      if (filament.material && spool.material !== normalizeMaterial(filament.material)) {
+      if (filament.material && (spool.materialBase || normalizeMaterialBase(spool.material)) !== normalizeMaterialBase(filament.material)) {
         warnings.push({ code: "MATERIAL_MISMATCH", message: `Slot ${filament.slot}: materiale bobina diverso da file.` });
       }
     }
