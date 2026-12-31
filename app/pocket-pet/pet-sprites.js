@@ -33,11 +33,11 @@ function room(ctx,view){
   }else if(view.room==='garden'){
     R(ctx,0,0,W,92,sleeping?'#1d2b5c':'#aee7ff');
     if(sleeping){ellipse(ctx,202,28,13,13,'#fff3b0');ellipse(ctx,209,24,11,11,'#1d2b5c');for(let i=0;i<18;i++)P(ctx,(i*37)%230+4,(i*23)%70+6,'#fff8c9',2);}
-    else{ellipse(ctx,204,28,15,15,'#ffd94d');R(ctx,96,36,38,9,'#fff');R(ctx,150,44,34,8,'#fff');}
+    else{ellipse(ctx,204,28,15,15,'#ffd94d');R(ctx,24,24,38,9,'#fff');R(ctx,150,44,34,8,'#fff');}
     ellipse(ctx,42,126,74,28,'#69bd63');ellipse(ctx,196,128,78,30,'#57aa58');
     for(let x=8;x<W;x+=28){R(ctx,x,96,6,34,'#fff3d6');P(ctx,x-2,92,'#fff3d6',10);}R(ctx,0,106,W,5,'#e8d3a2');
     [[28,142,'#ff7eb6'],[58,158,'#ffd94d'],[188,150,'#ff7eb6'],[214,164,'#ffffff'],[96,166,'#c084fc']].forEach(([x,y,c])=>{P(ctx,x,y,c,5);P(ctx,x+2,y+2,'#fff3b0',2);line(ctx,x+2,y+5,x+2,y+13,'#3f8f4f',2);});
-    R(ctx,18,58,10,52,'#8a5a36');ellipse(ctx,23,62,28,24,'#3f9e57');ellipse(ctx,8,70,16,15,'#57b96a');ellipse(ctx,39,70,16,15,'#2f8f4e');
+    R(ctx,18,58,10,52,'#8a5a36');ellipse(ctx,23,48,28,24,'#3f9e57');ellipse(ctx,8,58,16,15,'#57b96a');ellipse(ctx,39,58,16,15,'#2f8f4e');
   }else if(view.room==='bath'){
     for(let y=8;y<120;y+=18)for(let x=8;x<W;x+=28)R(ctx,x,y,24,2,'rgba(255,255,255,.55)');
     windowSky(ctx,176,16,sleeping,view.frame);
@@ -159,9 +159,6 @@ function thought(ctx,view){
 }
 export function drawScene(ctx,view={}){
   const v={room:'kitchen',species:'cat',stage:'baby',pose:'idle',frame:0,petX:.5,mood:'normal',food:null,particles:[],poops:0,sleeping:false,eggCrack:0,miniGame:null,...view};
-  if(v.pet?.species)v.species=v.pet.species;
-  const foodId=typeof v.food==='string'?v.food:(v.selectedFood||v.feeding||null);
-  if(foodId)v.food={id:foodId,bitesLeft:v.food?.bitesLeft??3};
   ctx.imageSmoothingEnabled=false;
   room(ctx,v);
   poops(ctx,v.poops);

@@ -7,7 +7,7 @@
 - `00488b7` Daily log TASK #1; `63d6fb7` Lumì v0.2.0 pet-core v2 Ultron
 - `d2bb353` Lumì UI Visione CSS/sprites/icone; `0d4d27f` Daily handoff intermedio team
 - `2c28628` Lumì integrazione Jarvis index/app.js/PWA/catalogo; `0be7481` Lumì icone PNG 180/192/512
-- `1d9382f` Lumì rimossi WebP inutilizzati; commit di questo log a seguire su main
+- `1d9382f` Lumì rimossi WebP; `10cc672` Daily log TASK #2; commit Lumì v0.2.1 TASK #3 a seguire su main
 
 ## File creati/modificati
 - `[Ultron] app/pocket-pet/pet-core.js` stato v2, decay cap, sonno, 4 cibi/preferito/dolci, cacchine, XP/stadi, migrazione v0.1.0
@@ -18,12 +18,12 @@
 - `[Jarvis] app/pocket-pet/manifest.webmanifest, service-worker.js` PWA v0.2.0 cache pocket-pet-v0.2.0 icone dedicate
 - `[Jarvis] data/projects.json, vercel.json` Lumì 0.2.0 descrizione/feature, no-cache pocket-pet index/manifest/SW
 - `[Jarvis] app/pocket-pet/assets/*.webp` rimossi 3 WebP inutilizzati, pixel art 100% procedurale
-- `[Jarvis] daily_log.md, logs/2026-12-31_log.md` handoff finale formato standard
+- `[Jarvis] daily_log.md, logs/2026-12-31_log.md` handoff finale; TASK #3 v0.2.1: coordinate particelle/HUD/cibo specie [Visione], app.js sonno/bellyAche/stelline [Jarvis], regressioni sprites [Ultron+Jarvis]
 
 ## Verifiche eseguite
 - `node --check` app.js/pet-core.js/pet-sprites.js/service-worker.js/tests pocket-pet: OK
 - Validazione JSON manifest pocket-pet, data/projects.json, vercel.json: OK
-- `node --test tests/pocket-pet.test.mjs tests/print-calculator.test.mjs` 33/33 verde (Lumì 13/13, Print 20/20)
+- `node --test tests/pocket-pet.test.mjs tests/print-calculator.test.mjs` 37/37 verde (Lumì 17/17 con regressioni sprites, Print 20/20)
 - Render mock canvas 6 scene Lumì ispezionato visivamente: specie/stanze/pose riconoscibili; live pocket-pet HTTP 200 v0.2.0
 - NON testato: telefono reale 360px/screenshot, audio reale, installazione PWA iOS/Android, salvataggio v0.1.0 reale su dispositivo
 

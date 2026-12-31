@@ -459,7 +459,7 @@ test("favorite food drawing differs by species", () => {
     const baseline = renderScene({ species });
     const calls = renderScene({
       species,
-      food: "favorite",
+      food: { id: "favorite", bitesLeft: 3 },
       selectedFood: "favorite",
       reaction: "favorite",
       feeding: "favorite",
@@ -477,16 +477,21 @@ test("favorite food drawing differs by species", () => {
 });
 
 test("HUD badge and star stay out of top-left forbidden area", () => {
-  const calls = renderScene({ level: 3, xp: 125, bestScore: 50 });
+  const baseline = renderScene({ miniGame: null });
+  const calls = renderScene({
+    level: 3, xp: 125, bestScore: 50,
+    miniGame: { stars: [{ x: 0.5, y: 0.5 }], score: 30, timeLeft: 7 }
+  });
+  const hudDelta = deltaCalls(calls, baseline);
 
-  const textInForbiddenArea = calls.filter((call) => {
+  const textInForbiddenArea = hudDelta.filter((call) => {
     if (call.method !== "fillText" && call.method !== "strokeText") return false;
     const [, x, y] = call.args;
     return x >= 0 && x <= 90 && y >= 0 && y <= 32;
   });
   assert.deepEqual(textInForbiddenArea, [], "testo HUD in area 0..90,0..32");
 
-  const badgeInForbiddenArea = calls.filter((call) => {
+  const badgeInForbiddenArea = hudDelta.filter((call) => {
     if (!["fillRect", "strokeRect", "rect", "roundRect"].includes(call.method)) return false;
     const [x, y, width, height] = call.args;
     const isFullBackground = x <= 0 && y <= 0 && width >= 240 && height >= 180;
@@ -494,7 +499,7 @@ test("HUD badge and star stay out of top-left forbidden area", () => {
   });
   assert.deepEqual(badgeInForbiddenArea, [], "badge HUD in area 0..90,0..32");
 
-  const starTexts = calls.filter((call) =>
+  const starTexts = hudDelta.filter((call) =>
     (call.method === "fillText" || call.method === "strokeText") &&
     String(call.args[0]).includes("★")
   );

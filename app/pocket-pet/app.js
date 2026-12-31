@@ -1,8 +1,8 @@
 import {
   createPet, migrateSave, applyOfflineDecay, feedPet, washPet, petPet,
   setSleeping, stageForLevel, miniGameReward, hatchPet, FAVORITE_FOOD
-} from './pet-core.js?v=1';
-import { drawScene } from './pet-sprites.js?v=1';
+} from './pet-core.js?v=2';
+import { drawScene } from './pet-sprites.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'pocketPet';
@@ -68,7 +68,7 @@ function spawn(type, count, x = petX, y = 0.55) {
       y: y + (Math.random() - 0.5) * 0.12,
       vy: type === 'bubble' || type === 'heart' || type === 'zzz' ? -0.0016 : 0.0012,
       life: 90 + Math.random() * 60,
-      size: 1
+      size: 8 + Math.round(Math.random() * 6)
     });
   }
 }
@@ -101,7 +101,7 @@ function renderStats() {
     ['Pulizia', pet.cleanliness, '#06b6d4'], ['Energia', pet.energy, '#22c55e']
   ];
   $('stats').innerHTML = rows.map(([label, value, color]) =>
-    `<div class="stat"><span>${label}</span><div class="bar"><div class="fill" style="width:${Math.round(value)}%;background:${color}"></div></div><span>${Math.round(value)}</span></div>`
+    `<div class="stat"><span>${label}</span><div class="bar"><div class="fill" style="width:${Math.round(value)}%"></div></div><span>${Math.round(value)}</span></div>`
   ).join('');
   $('title').textContent = `${pet.name} · Livello ${pet.level}`;
   $('stageLabel').textContent = STAGE_LABEL[stage()] || stage();
@@ -211,8 +211,9 @@ document.querySelectorAll('[data-act]').forEach((button) => {
       return;
     }
     if (action === 'wash') {
-      setRoom('bath');
+      if (pet.sleeping) { bubble('Zzz… prima sveglialo con la luce.'); jingle('refuse'); return; }
       const result = washPet(pet, Date.now());
+      if (result.ok) setRoom('bath');
       if (applyResult(result, { ok: 'Profumo di pulito! 🫧', refuse: 'Zzz… prima sveglialo.' })) {
         pose = 'washing';
         poseUntil = Date.now() + 1800;
@@ -236,7 +237,14 @@ document.querySelectorAll('[data-food]').forEach((button) => {
     if (applyResult(result, { ok: okMessages[foodId], refuse: pet.bellyAche || result.reason === 'belly-ache' ? 'Ugh… mal di pancia, niente dolci!' : 'Ora non posso mangiare…' })) {
       $('foodMenu').hidden = true;
       startEating(foodId, result);
-      jingle(foodId === 'favorite' ? 'favorite' : 'eat');
+      if (pet.bellyAche) {
+        bubble('Ugh… troppi dolci! Mal di pancia!');
+        pose = 'sick';
+        poseUntil = Date.now() + 2600;
+        jingle('refuse');
+      } else {
+        jingle(foodId === 'favorite' ? 'favorite' : 'eat');
+      }
     }
   });
 });
@@ -308,7 +316,7 @@ function loop(timestamp) {
     wanderAt = now + 2600 + Math.random() * 2600;
   }
   petX += (petTargetX - petX) * (mini ? 0.35 : 0.08);
-  if (poseUntil && now > poseUntil && !mini) pose = pet.sleeping ? 'sleeping' : 'idle';
+  if (poseUntil && now > poseUntil && !mini) pose = pet.sleeping ? 'sleeping' : (pet.bellyAche ? 'sick' : 'idle');
   if (pet.sleeping) {
     pose = 'sleeping';
     if (frame % 14 === 0) spawn('zzz', 1, petX + 0.1, 0.42);
@@ -318,8 +326,8 @@ function loop(timestamp) {
     if (now > mini.endsAt) endMiniGame();
     else {
       if (now > mini.spawnAt && mini.stars.length < 4) {
-        mini.stars.push({ x: 0.1 + Math.random() * 0.8, y: 0.08, vy: 0.006 + Math.random() * 0.006, vx: (Math.random() - 0.5) * 0.004 });
-        mini.spawnAt = now + 650;
+        mini.stars.push({ x: 0.1 + Math.random() * 0.8, y: 0.08, vy: 0.012 + Math.random() * 0.008, vx: (Math.random() - 0.5) * 0.004 });
+        mini.spawnAt = now + 500;
       }
       mini.stars.forEach((star) => {
         star.y += star.vy;
