@@ -1,14 +1,14 @@
 [
   {
     "category": "Documenti",
-    "description": "Trasforma foto e immagini in un PDF ordinato, direttamente sul dispositivo.",
+    "description": "Fotografa o importa documenti, sistema pagine e angoli, poi crea e condividi un PDF A4.",
     "features": [
       "Importa o fotografa",
       "Riordina le pagine",
       "PDF sul dispositivo",
       "Archivio locale"
     ],
-    "name": "FoglioPronto",
+    "name": "PDF Creator",
     "platform": "PWA",
     "slug": "foglio-pronto",
     "status": "MVP locale",
@@ -18,13 +18,13 @@
   },
   {
     "category": "Note",
-    "description": "Note vocali trascritte, catalogate e pronte da condividere.",
+    "description": "Registra una nota vocale e trasformala in testo ordinato con etichette, pronto da cercare e condividere.",
     "features": [
       "Trascrizione",
       "Etichette",
       "Archivio locale"
     ],
-    "name": "DettoFatto",
+    "name": "Voice to Text",
     "platform": "PWA",
     "slug": "detto-fatto",
     "status": "In preparazione",
@@ -33,17 +33,54 @@
   },
   {
     "category": "Casa",
-    "description": "Entrate, spese, bollette e salvadanaio in un riepilogo semplice.",
+    "description": "Segna entrate, spese e bollette, controlla quanto resta e metti da parte soldi nel salvadanaio.",
     "features": [
-      "Spese rapide",
-      "Bollette",
-      "Salvadanaio"
+      "Stile Mercato Vivo",
+      "Schede personalizzate con icona, foto e colore",
+      "Scansione scontrini e bollette",
+      "Importi nascosti con occhietto",
+      "Promemoria scadenze e salvadanaio"
     ],
-    "name": "Quanto Resta",
+    "name": "Budget Casa",
     "platform": "PWA",
     "slug": "quanto-resta",
-    "status": "In preparazione",
-    "url": null,
-    "version": null
+    "status": "MVP locale",
+    "url": "app/quanto-resta/",
+    "version": "0.4.0",
+    "page": "app/quanto-resta/"
+  },
+  {
+    "name": "Lumì",
+    "slug": "pocket-pet",
+    "category": "Gioco",
+    "status": "MVP locale",
+    "description": "Gioco virtual pet pixel art: scegli un animaletto e nutrilo, fallo giocare, lavalo e mettilo a dormire.",
+    "url": "app/pocket-pet/",
+    "platform": "Web / PWA",
+    "features": [
+      "Scegli gatto, cane o coniglio",
+      "Nutri, gioca, lava, dormi",
+      "Stanze e luce accendi/spegni",
+      "Salvataggio sul telefono"
+    ],
+    "version": "0.1.0",
+    "page": "app/pocket-pet/"
+  },
+  {
+    "name": "Ping Play",
+    "slug": "ping-play",
+    "category": "Gaming",
+    "status": "MVP locale",
+    "description": "Giocchi con l'hotspot del telefono? Misura ping, download e upload in ogni punto di casa e segui la checklist anti-lag per la PlayStation.",
+    "url": "app/ping-play/",
+    "platform": "PWA",
+    "version": "0.2.0",
+    "page": "app/ping-play/",
+    "features": [
+      "Ping, download e upload per punto",
+      "Classifica punti casa con storico",
+      "Checklist hotspot + PlayStation",
+      "APK Android con scansione Wi-Fi"
+    ]
   }
 ]

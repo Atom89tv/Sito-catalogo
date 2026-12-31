@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b39">
+<meta name="description" content="Ping Play: trova il punto migliore in casa per l'hotspot del telefono e riduci il lag sulla PlayStation.">
+<title>Ping Play — Hotspot per giocare senza lag</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=2">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../#progetti">← Catalogo</a>
+  <span class="ver">v0.2.0</span>
+</header>
+<main>
+  <section class="hero">
+    <p class="kicker">Hotspot del telefono · PlayStation</p>
+    <h1>Ping<br>Play<span class="dot">.</span></h1>
+    <p class="lead">Trova dove il telefono prende meglio per giocare. Nessuna magia: il segnale lo decide l'operatore. Ma il <strong>punto in casa</strong>, la <strong>banda hotspot</strong> e i <strong>download in sottofondo</strong> li decidi tu. Qui li misuri e li sistemi, passo passo.</p>
+    <div class="gauge" aria-live="polite">
+      <div class="gauge__num" id="bigPing">—</div>
+      <div class="gauge__unit">ms di ping web<br><span id="bigVerdict">fai il primo test</span></div>
+    </div>
+    <div class="stats">
+      <div><b id="stAvg">—</b><span>media</span></div>
+      <div><b id="stMin">—</b><span>minimo</span></div>
+      <div><b id="stMax">—</b><span>massimo</span></div>
+      <div><b id="stJitter">—</b><span>jitter</span></div>
+      <div><b id="stLoss">—</b><span>persi</span></div>
+    </div>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="speeds">
+      <div><span>⬇ Download</span><b id="bigDown">—</b><small>Mbps</small></div>
+      <div><span>⬆ Upload</span><b id="bigUp">—</b><small>Mbps</small></div>
+    </div>
+    <label class="mode">Tipo test
+      <select id="testMode">
+        <option value="light">Leggero · circa 4 MB di dati</option>
+        <option value="full">Completo · circa 11 MB di dati</option>
+      </select>
+    </label>
+    <button class="cta" id="btnPing">▶ Test completo: ping + download + upload</button>
+    <p class="note" id="pingNote">Ping <em>web</em> approssimato verso questo sito (non ICMP PlayStation). Download da server speed-test LibreSpeed ad Amsterdam, upload verso server LibreSpeed a Francoforte. Numeri reali ma legati a server e percorso: perfetti per confrontare punti in casa, non una garanzia di lag in partita. Attenzione al consumo dati indicato qui sopra.</p>
+    <div class="row">
+      <button class="ghost" id="btnBaseline">Salva come PRIMA</button>
+      <button class="ghost" id="btnAfter">Salva come DOPO</button>
+    </div>
+    <div class="compare" id="compare" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>📍 Trova il punto migliore</h2>
+    <p>Porta il telefono in un punto, fai il test lì, poi cambia punto. Alla fine ti dico dove l'hotspot rende meglio. Il telefono va dove prende bene <em>e</em> resta vicino alla Play: i due effetti si sommano.</p>
+    <div id="points"></div>
+    <form class="addpoint" id="addPointForm">
+      <input id="newPoint" type="text" maxlength="32" placeholder="Nuovo punto, es. Davanzale cucina" autocomplete="off">
+      <button type="submit">＋ Aggiungi</button>
+    </form>
+    <div class="winner" id="winner" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>⬇️⬆️ Download e upload, per ogni punto</h2>
+    <p>Ogni <strong>Test qui</strong> nei punti casa misura in sequenza ping, download e upload e salva tutto con data e ora. Per giocare conta più il ping stabile che i Mbps: 10 Mbps stabili battono 100 Mbps a scatti, ma un upload quasi zero spiega party e matchmaking a singhiozzo.</p>
+    <button class="cta cta--alt" id="btnDownload">Test completo qui dove sei</button>
+    <p class="result" id="dlResult" aria-live="polite"></p>
+    <p class="note">Test leggero ≈ 3 MB download + 1 MB upload. Completo ≈ 8 MB + 3 MB. Se sei in hotspot con pochi giga, usa il leggero.</p>
+  </section>
+
+  <section class="card">
+    <h2>✅ Checklist hotspot + PlayStation</h2>
+    <p>Spunta man mano. Le spunte restano salvate sul telefono.</p>
+    <div id="checklist"></div>
+    <p class="progress" id="checkProgress"></p>
+  </section>
+
+  <section class="card">
+    <h2>📱 App Android (APK)</h2>
+    <p>La versione nativa fa in più: <strong>scansione reti Wi-Fi vicine</strong> con analisi banda/canali affollati, ping TCP reale con mediana e p95, download/upload per punto, info rete/DNS/gateway e pulsanti diretti alle impostazioni hotspot. Android chiederà il permesso per le reti vicine e, per installare, l'autorizzazione a installare da questa origine.</p>
+    <a class="cta cta--alt" style="text-align:center;text-decoration:none" href="../../downloads/ping-play-0.2.0.apk" download>⬇️ Scarica Ping Play APK · v0.2.0</a>
+    <p class="note">SHA-256: d8d76ee9133eb5a486fca014bf8fe6d34571c83b651de54f01709211ab040592</p>
+  </section>
+
+  <section class="card card--honest">
+    <h2>🧭 Detto onesto: web vs app Android</h2>
+    <ul>
+      <li><strong>Questa pagina</strong> misura, confronta e guida. Non può cambiare banda, canale o impostazioni dell'hotspot: il browser non ha quei permessi, e nessuna pagina web li ha.</li>
+      <li><strong>Un'app Android vera (APK)</strong> potrebbe in più: scansionare le reti Wi-Fi vicine per dirti quale banda è meno affollata, aprire direttamente le schermate giuste delle impostazioni e leggere la potenza del segnale mobile. Anche lei però <strong>non può</strong> cambiare il canale dell'hotspot né potenziare il segnale dell'operatore: Android lo impedisce alle app normali.</li>
+      <li><strong>Il lag vero</strong> quasi sempre è: telefono nel punto sbagliato, banda 2,4 GHz affollata, download/aggiornamenti attivi, risparmio batteria che strozza l'hotspot, o cella mobile satura la sera. La checklist attacca esattamente questi.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Ping Play · Giovanni's Portfolio — dati solo su questo telefono, nessun account.</p>
+  </footer>
+</main>
+<script src="app.js?v=2"></script>
+</body>
+</html>

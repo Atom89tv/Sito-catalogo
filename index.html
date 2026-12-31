@@ -6,50 +6,41 @@
 <meta name="theme-color" content="#07090f">
 <meta name="description" content="Portfolio di Giovanni Catarisano: app locali, senza account. I tuoi dati restano sul telefono.">
 <title>Giovanni&rsquo;s Portfolio — App locali, senza account</title>
-<meta property="og:type" content="website">
-<meta property="og:locale" content="it_IT">
-<meta property="og:title" content="Giovanni’s Portfolio — App locali, senza account">
-<meta property="og:description" content="Portfolio di Giovanni Catarisano: app locali, senza account. I tuoi dati restano sul telefono.">
-<meta property="og:image" content="assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/icons/fogliopronto.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="app/foglio-pronto/icons/icon-180.png">
+<link rel="icon" href="assets/favicon-192.png?v=25" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=25">
+<link rel="manifest" href="manifest.webmanifest?v=25">
+<meta property="og:title" content="Giovanni’s Portfolio">
+<meta property="og:description" content="App locali, senza account. I tuoi dati restano sul telefono.">
+<meta property="og:image" content="assets/og-logo.jpg?v=25">
 <link rel="stylesheet" href="assets/design-system-hero.css">
+<link rel="stylesheet" href="assets/hero-3d.css?v=25">
+<link rel="stylesheet" href="assets/premium-fx.css?v=25">
+<script>try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||(sessionStorage.getItem("fxLoaderSeen")&&!location.search.includes("loader=1")))document.documentElement.classList.add("fx-loader-skip")}catch(e){document.documentElement.classList.add("fx-loader-skip")}</script>
 </head>
 <body>
+<div id="fxLoader" role="status" aria-label="Caricamento Giovanni's Portfolio"><div class="fx-loader__inner">
+<div class="fx-loader__stage" aria-hidden="true"><canvas id="fxLoaderCanvas" width="640" height="640"></canvas><img class="fx-loader__final" src="assets/logo-gc.webp?v=25" alt="" width="512" height="512"><span class="fx-loader__ring"></span></div>
+<div class="fx-loader__mark">Giovanni&rsquo;s <span>Portfolio</span></div>
+<div class="fx-loader__line" aria-hidden="true"><i id="fxLoaderBar"></i></div>
+<p><span id="fxLoaderPct">0%</span> · Carica il circuito</p>
+<button class="fx-loader__skip" id="fxLoaderSkip" type="button">Salta</button>
+</div></div>
+<noscript><style>#fxLoader{display:none}</style></noscript>
 <header class="header"><div class="shell header__inner">
-<a class="logo" href="./">Giovanni&rsquo;s <span>Portfolio</span></a>
+<a class="logo fx-logo" href="./" style="text-decoration:none"><img src="assets/logo-gc.webp?v=25" alt="" width="46" height="46"><span class="fx-logo__text">Giovanni&rsquo;s <span>Portfolio</span></span></a>
 <nav class="nav" aria-label="Principale">
 <a href="#progetti">Progetti</a><a href="#come-funziona">Come funziona</a><a href="#privacy">Privacy locale</a>
-</nav></div></header>
+</nav><button class="fx-audio-btn" id="fxAudioBtn" type="button" aria-pressed="false" aria-label="Attiva o disattiva i suoni del sito">🔇 Audio off</button></div></header>
 
 <main>
-<section class="hero hero--fullscreen">
-<div class="shell hero__content hero__grid">
-<div>
-<span class="eyebrow">Portfolio personale · PWA gratuite</span>
-<h1>
-<span class="hero__title-line"><span>App locali,</span></span>
-<span class="hero__title-line"><span>chiare, <em>senza account.</em></span></span>
-</h1>
-<p class="hero__fade">Strumenti piccoli e utili che girano sul tuo telefono. Niente registrazione, niente server che guarda i tuoi dati: apri, usi, i dati restano tuoi.</p>
-<div class="actions hero__fade">
-<a class="btn btn--primary" href="#progetti">Vedi i progetti</a>
-<a class="btn btn--ghost" href="app/foglio-pronto/">Prova FoglioPronto</a>
-</div>
-<div class="hero__fade"><span class="scroll-hint">Scorri per esplorare</span></div>
-</div>
-<div class="hero__phone parallax" aria-hidden="true">
-<div class="phone"><div class="screen">
-<span class="chip">FoglioPronto</span>
-<h3>Foto in PDF, sul telefono.</h3>
-<p>Nessun caricamento online.</p>
-<div class="scan-frame"></div>
-<span class="chip">Locale · Offline · Senza account</span>
-</div></div>
-</div>
-</div>
-</section>
+<section class="pc-scroll" id="pcScroll" aria-label="Giovanni's Portfolio">
+<div class="pc-stage"><div class="pc-art" aria-hidden="true"></div><canvas id="pcCanvas" aria-hidden="true"></canvas><canvas id="fxParticles" aria-hidden="true"></canvas><div class="pc-shade" aria-hidden="true"></div><div class="pc-copy">
+<p class="pc-kicker">Giovanni&rsquo;s Portfolio · dentro il computer</p>
+<h1 id="pcTitle">PDF Creator.</h1><p id="pcSub">Foto e documenti diventano PDF A4, direttamente sul telefono.</p>
+<div class="pc-app-cta" id="pcAppCta"><a class="btn btn--primary" id="pcAppLink" href="app/foglio-pronto/">Apri app</a></div>
+<div class="pc-cta" id="pcCta"><a class="btn btn--primary" href="#progetti">Catalogo</a></div>
+</div><div class="pc-progress" aria-hidden="true"></div><div class="pc-hint">Scorri · la camera viaggia nel circuito</div><div class="pc-version" aria-label="Versione Hero 25">v25</div>
+</div></section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee__track">
 <span>Locale</span><span>Senza account</span><span>PWA</span><span>Privacy</span><span>Offline</span>
@@ -58,11 +49,11 @@
 
 <section class="section" id="progetti"><div class="shell">
 <h2 class="reveal">Progetti</h2>
-<p class="reveal">Tre app in costruzione, una già provabile. Ogni scheda dice chiaramente cosa fa, cosa non fa e dove restano i dati.</p>
-<search class="searchbar reveal">
+<p class="reveal">Cinque progetti: PDF Creator, Budget Casa, Lumì e Ping Play già provabili, Voice to Text in preparazione. Ogni scheda dice chiaramente cosa fa, cosa non fa e dove restano i dati.</p>
+<div class="searchbar reveal">
 <label class="eyebrow" for="search">Cerca</label>
-<input id="search" type="search" placeholder="Cerca un progetto, per esempio PDF">
-</search>
+<input id="search" type="search" placeholder="Cerca un progetto, per esempio PDF" autocomplete="off">
+</div>
 <div class="grid" id="cards"></div>
 <div class="empty" id="empty" hidden>Nessun progetto trovato con questa ricerca.</div>
 </div></section>
@@ -86,101 +77,38 @@
 </div></footer>
 
 <script>
-const ICONS={'foglio-pronto':'assets/icons/fogliopronto.svg','detto-fatto':'assets/icons/dettofatto.svg','quanto-resta':'assets/icons/quanto-resta.svg'};
-const CLASSES={'foglio-pronto':'card--foglio','detto-fatto':'card--detto','quanto-resta':'card--quanto'};
+const ICONS={'foglio-pronto':'assets/icons/fogliopronto.svg','detto-fatto':'assets/icons/dettofatto.svg','quanto-resta':'assets/icons/quanto-resta.svg','pocket-pet':'assets/icons/lumi.png?v=25','ping-play':'assets/icons/ping-play.svg'};
+const CLASSES={'foglio-pronto':'card--foglio','detto-fatto':'card--detto','quanto-resta':'card--quanto','pocket-pet':'card--lumi','ping-play':'card--ping'};
 let projects=[];
-
-function card(p,i,animate){
+function revealAll(){document.querySelectorAll('.reveal').forEach(el=>el.classList.add('is-visible'))}
+function card(p,i){
   const el=document.createElement('article');
-  const cls=['card'];
-  if(CLASSES[p.slug]) cls.push(CLASSES[p.slug]);
-  if(animate){
-    cls.push('reveal');
-    if(i) cls.push('reveal--delay-'+i);
-  }
-  el.className=cls.join(' ');
-
-  const iconWrap=document.createElement('div');
-  iconWrap.className='card__icon';
-  if(ICONS[p.slug]){
-    const img=document.createElement('img');
-    img.src=ICONS[p.slug];
-    img.alt='';
-    img.width=52;
-    img.height=52;
-    iconWrap.append(img);
-  }
-
-  const status=document.createElement('span');
-  status.className='chip status';
-  status.textContent=p.status+(p.version?' · v'+p.version:'');
-
-  const title=document.createElement('h3');
-  title.textContent=p.name;
-
-  const desc=document.createElement('p');
-  desc.textContent=p.description;
-
-  const list=document.createElement('ul');
-  list.setAttribute('role','list');
-  (p.features||[]).forEach(f=>{
-    const li=document.createElement('li');
-    li.textContent=f;
-    list.append(li);
-  });
-
-  const actions=document.createElement('div');
-  actions.className='card__actions';
-  if(p.url){
-    const appLink=document.createElement('a');
-    appLink.className='btn btn--primary';
-    appLink.href=p.url;
-    appLink.textContent='Apri app';
-    appLink.setAttribute('aria-label','Apri app '+p.name);
-    actions.append(appLink);
-
-    if(p.page){
-      const pageLink=document.createElement('a');
-      pageLink.className='btn btn--ghost';
-      pageLink.href=p.page;
-      pageLink.textContent='Scheda';
-      pageLink.setAttribute('aria-label','Scheda '+p.name);
-      actions.append(pageLink);
-    }
-  }else{
-    const pending=document.createElement('span');
-    pending.className='btn btn--ghost';
-    pending.setAttribute('aria-disabled','true');
-    pending.textContent='In preparazione';
-    actions.append(pending);
-  }
-
-  el.append(iconWrap,status,title,desc,list,actions);
+  el.className='card '+(CLASSES[p.slug]||'')+' reveal'+(i?' reveal--delay-'+i:'');
+  const feats=(p.features||[]).map(f=>'<li>'+f+'</li>').join('');
+  const actions=p.url
+    ? '<a class="btn btn--primary" href="'+p.url+'">Apri app</a><a class="btn btn--ghost" href="'+(p.page||'#')+'">Scheda</a>'
+    : '<span class="btn btn--ghost" aria-disabled="true">In preparazione</span>';
+  el.innerHTML='<div class="card__icon"><img src="'+ICONS[p.slug]+'" alt="" width="52" height="52"></div>'
+    +'<span class="chip status">'+p.status+(p.version?' · v'+p.version:'')+'</span>'
+    +'<h2 style="margin-top:16px">'+p.name+'</h2><p>'+p.description+'</p>'
+    +'<ul>'+feats+'</ul><div class="card__actions">'+actions+'</div>';
   return el;
 }
-
-function matchesProject(p,needle){
-  const haystack=[p.name,p.category,p.description,p.status,p.platform,...(p.features||[])]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  return haystack.includes(needle);
-}
-
 function render(q){
-  const box=document.getElementById('cards');
-  box.replaceChildren();
-  const needle=(q||'').trim().toLowerCase();
-  const list=needle?projects.filter(p=>matchesProject(p,needle)):projects;
-  list.forEach((p,i)=>box.append(card(p,i,!needle)));
+  const box=document.getElementById('cards'); box.replaceChildren();
+  const needle=(q||'').toLowerCase();
+  const list=projects.filter(p=>!needle||JSON.stringify(p).toLowerCase().includes(needle));
+  list.forEach((p,i)=>box.append(card(p,i)));
   document.getElementById('empty').hidden=list.length>0;
-  if(!needle&&window.__reveal) window.__reveal();
+  revealAll();
 }
-
-fetch('data/projects.json').then(r=>r.json()).then(d=>{projects=d;render('');})
+fetch('data/projects.json?v=25',{cache:'no-store'}).then(r=>r.json()).then(d=>{projects=d;render('');})
  .catch(()=>{document.getElementById('empty').hidden=false;document.getElementById('empty').textContent='Progetti non caricati. Ricarica la pagina.';});
 document.getElementById('search').addEventListener('input',e=>render(e.target.value));
 </script>
-<script src="assets/hero-scroll.js" defer></script>
+<script src="assets/loader-3d.js?v=25"></script>
+<script src="assets/premium-fx.js?v=25"></script>
+<script src="assets/hero-controller.js?v=25"></script>
+<script type="module" src="assets/hero-3d.js?v=25"></script>
 </body>
 </html>

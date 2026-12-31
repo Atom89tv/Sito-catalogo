@@ -1,6 +1,6 @@
 # Giovanni's Portfolio — prima fetta
 
-Portfolio statico + PWA FoglioPronto. Nessun backend, API o database server.
+Portfolio statico + PWA PDF Creator. Nessun backend, API o database server.
 Nessuna pubblicazione effettuata da questa build: è pronta per revisione anteprima.
 
 ## Struttura
@@ -8,7 +8,7 @@ Nessuna pubblicazione effettuata da questa build: è pronta per revisione antepr
 - `progetti/foglio-pronto/` — scheda progetto.
 - `app/foglio-pronto/` — PWA locale: importa/fotografa, pagine aggiungi/elimina/riordina/ruota,
   PDF A4 sul dispositivo, archivio IndexedDB, condividi/download, manifest + service worker offline.
-- `assets/` — design system hero, icone SVG (Visione), `og-image.png` per anteprime social, reveal/parallasse senza librerie.
+- `assets/` — design system hero e icone SVG (Visione), reveal/parallasse senza librerie.
 - `vercel.json` — solo header cache statici; nessuna funzione server.
 
 ## Test locale
@@ -18,9 +18,9 @@ python3 -m http.server 8000
 Apri `/`, `/progetti/foglio-pronto/`, `/app/foglio-pronto/`.
 
 ## Limiti noti
-- Niente bordi automatici, ritaglio prospettico o OCR in questa fetta; PDF immagine non ricercabile (con orientamento A4 verticale/orizzontale automatico).
+- Niente bordi automatici, ritaglio prospettico o OCR in questa fetta; PDF immagine non ricercabile.
 - Camera/condivisione file variano per browser; IndexedDB soggetto a quota/pulizia browser.
-- Icone PNG `180`/`192`/`512` e variante `maskable-512` generate dall'SVG Visione incluse in `app/foglio-pronto/icons/`.
+- Icone PNG 192/512 sono quelle Ultron; da rigenerare dall'SVG Visione prima del deploy definitivo.
 - Nome catalogo: Giovanni's Portfolio (scelto da Giovanni il 2026-12-30).
 
 ## Prima di push/deploy

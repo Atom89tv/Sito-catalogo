@@ -24,6 +24,7 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      NPM_CONFIG_LOGLEVEL: silent
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

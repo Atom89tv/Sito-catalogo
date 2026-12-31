@@ -3,64 +3,20 @@
 const DB_NAME = 'foglio-pronto';
 const DB_VERSION = 1;
 const STORE = 'documents';
-const MAX_IMAGE_DIM = 1800;
-const JPEG_QUALITY = 0.88;
-const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
-
 let pages = [];
 let currentId = null;
-let currentCreatedAt = null;
-let isDirty = false;
-let isBusy = false;
 let installPrompt = null;
 
 const $ = (selector) => document.querySelector(selector);
 const titleInput = $('#title');
-const newTitleEl = $('#new-title');
-const newDocBtn = $('#new-doc');
-const importBtn = $('#import-btn');
-const cameraBtn = $('#camera-btn');
 const pagesEl = $('#pages');
 const statusEl = $('#status');
 const archiveEl = $('#archive');
 const archiveEmptyEl = $('#archive-empty');
-const confirmDialog = $('#confirm-dialog');
-const confirmTitleEl = $('#confirm-title');
-const confirmMessageEl = $('#confirm-message');
-const confirmAcceptEl = $('#confirm-accept');
 
 function setStatus(message) { statusEl.textContent = message; }
 function uid() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`; }
 function safeName(value) { return (value || 'Documento').trim().replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'Documento'; }
-
-if (confirmDialog && !('closedBy' in HTMLDialogElement.prototype)) {
-  const outside = (event, dialog) => {
-    const rect = dialog.getBoundingClientRect();
-    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-  };
-  let pressedOutside = false;
-  confirmDialog.addEventListener('pointerdown', (event) => {
-    pressedOutside = outside(event, confirmDialog);
-  });
-  confirmDialog.addEventListener('pointerup', (event) => {
-    if (pressedOutside && outside(event, confirmDialog)) confirmDialog.close();
-  });
-}
-
-function confirmModal({ title, message, confirmLabel = 'Conferma' }) {
-  confirmTitleEl.textContent = title;
-  confirmMessageEl.textContent = message;
-  confirmAcceptEl.textContent = confirmLabel;
-  confirmDialog.returnValue = '';
-  return new Promise((resolve) => {
-    confirmDialog.addEventListener('close', () => {
-      const confirmed = confirmDialog.returnValue === 'confirm';
-      confirmDialog.returnValue = '';
-      resolve(confirmed);
-    }, { once: true });
-    confirmDialog.showModal();
-  });
-}
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -85,29 +41,22 @@ async function dbAction(mode, action) {
   });
 }
 
-function updateButtons(keepStatus = false) {
-  const hasPages = pages.length > 0;
-  $('#save').disabled = !hasPages || isBusy;
-  $('#pdf').disabled = !hasPages || isBusy;
-  $('#share').disabled = !hasPages || isBusy;
-  importBtn.disabled = isBusy;
-  cameraBtn.disabled = isBusy;
-  newDocBtn.disabled = isBusy;
-  newDocBtn.hidden = !(currentId !== null || hasPages);
-  newTitleEl.textContent = currentId ? 'Modifica documento' : 'Nuovo documento';
-  if (!keepStatus && !isBusy) {
-    setStatus(hasPages ? `${pages.length} ${pages.length === 1 ? 'pagina pronta' : 'pagine pronte'}.` : 'Aggiungi almeno una pagina.');
-  }
+function updateButtons() {
+  const enabled = pages.length > 0;
+  $('#save').disabled = !enabled;
+  $('#pdf').disabled = !enabled;
+  $('#share').disabled = !enabled;
+  setStatus(enabled ? `${pages.length} ${pages.length === 1 ? 'pagina pronta' : 'pagine pronte'}.` : 'Aggiungi almeno una pagina.');
 }
 
-function renderPages(keepStatus = false) {
+function renderPages() {
   pagesEl.replaceChildren(...pages.map((page, index) => {
     const item = document.createElement('li');
     item.className = 'page';
     const thumb = document.createElement('div');
     thumb.className = 'thumb';
     const image = document.createElement('img');
-    image.src = page.url;
+    image.src = page.editedUrl || page.croppedUrl || page.url;
     image.alt = `Pagina ${index + 1}`;
     image.style.transform = `rotate(${page.rotation}deg)`;
     thumb.append(image);
@@ -119,10 +68,13 @@ function renderPages(keepStatus = false) {
     const actions = document.createElement('div');
     actions.className = 'page-actions';
     const controls = [
-      ['↑', 'Sposta su', () => movePage(index, -1), index === 0 || isBusy],
-      ['↓', 'Sposta giù', () => movePage(index, 1), index === pages.length - 1 || isBusy],
-      ['↻', 'Ruota', () => rotatePage(index), isBusy],
-      ['✕', 'Elimina', () => removePage(index), isBusy],
+      ['↑', 'Sposta su', () => movePage(index, -1), index === 0],
+      ['↓', 'Sposta giù', () => movePage(index, 1), index === pages.length - 1],
+      ['↻', 'Ruota', () => { page.rotation = (page.rotation + 90) % 360; renderPages(); }, false],
+      ['Bordi', 'Regola bordi', () => editCrop(page), false],
+      ['Angoli', 'Raddrizza prospettiva', () => editPerspective(page), false],
+      ['Modifica', 'Pulizia annotazioni firma', () => editPage(page), false],
+      ['✕', 'Elimina', () => removePage(index), false],
     ];
     controls.forEach(([label, aria, handler, disabled]) => {
       const button = document.createElement('button');
@@ -138,137 +90,44 @@ function renderPages(keepStatus = false) {
     item.append(thumb, body);
     return item;
   }));
-  updateButtons(keepStatus);
+  updateButtons();
 }
 
 function movePage(index, delta) {
   const target = index + delta;
   if (target < 0 || target >= pages.length) return;
   [pages[index], pages[target]] = [pages[target], pages[index]];
-  isDirty = true;
-  renderPages();
-}
-
-function rotatePage(index) {
-  pages[index].rotation = ((pages[index].rotation || 0) + 90) % 360;
-  isDirty = true;
   renderPages();
 }
 
 function removePage(index) {
   URL.revokeObjectURL(pages[index].url);
   pages.splice(index, 1);
-  isDirty = pages.length > 0 || currentId !== null;
   renderPages();
 }
 
-async function normalizeImageBlob(blob) {
-  const bitmap = await createImageBitmap(blob);
-  const scale = Math.min(1, MAX_IMAGE_DIM / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
-  if (!jpegBlob) throw new Error('Impossibile preparare una pagina.');
-  return { blob: jpegBlob, width, height };
-}
-
-function isLikelyImage(file) {
-  if (!file) return false;
-  if (file.type && file.type.startsWith('image/')) return true;
-  return !file.type && IMAGE_EXT_RE.test(file.name || '');
-}
-
-async function addFiles(fileList) {
-  const candidates = [...fileList].filter(isLikelyImage);
-  if (!candidates.length) {
-    setStatus('Seleziona immagini valide.');
-    return;
-  }
-  isBusy = true;
-  updateButtons(true);
-  setStatus('Preparazione immagini sul dispositivo…');
-  let added = 0;
-  let skipped = 0;
-  try {
-    for (const file of candidates) {
-      try {
-        const normalized = await normalizeImageBlob(file);
-        pages.push({
-          id: uid(),
-          name: file.name || 'Foto',
-          blob: normalized.blob,
-          width: normalized.width,
-          height: normalized.height,
-          rotation: 0,
-          url: URL.createObjectURL(normalized.blob),
-        });
-        added += 1;
-        isDirty = true;
-      } catch {
-        skipped += 1;
-      }
-    }
-  } finally {
-    isBusy = false;
-    renderPages(skipped > 0 || added === 0);
-    if (added === 0 && skipped > 0) {
-      setStatus('Nessuna immagine leggibile selezionata.');
-    } else if (skipped > 0) {
-      setStatus(`${pages.length} ${pages.length === 1 ? 'pagina pronta' : 'pagine pronte'} (${skipped} file ignorati).`);
-    }
-  }
-}
-
-async function resetEditor() {
-  pages.forEach((page) => URL.revokeObjectURL(page.url));
-  pages = [];
-  currentId = null;
-  currentCreatedAt = null;
-  isDirty = false;
-  titleInput.value = 'Documento';
-  renderPages(true);
-  setStatus('Nuovo documento pronto. Aggiungi almeno una pagina.');
-  await renderArchive();
+function addFiles(fileList) {
+  const images = [...fileList].filter((file) => file.type.startsWith('image/'));
+  if (!images.length) { setStatus('Seleziona immagini valide.'); return; }
+  images.forEach((file) => pages.push({
+    id: uid(), name: file.name || 'Foto', blob: file, rotation: 0, crop:{l:0,r:0,t:0,b:0}, url: URL.createObjectURL(file),
+  }));
+  renderPages();
 }
 
 async function saveDocument() {
-  if (!pages.length || isBusy) return;
-  isBusy = true;
-  updateButtons(true);
-  try {
-    const now = new Date().toISOString();
-    const documentRecord = {
-      id: currentId || uid(),
-      title: safeName(titleInput.value),
-      createdAt: currentCreatedAt || now,
-      updatedAt: now,
-      pages: pages.map(({ id, name, blob, width, height, rotation }) => ({
-        id,
-        name,
-        blob,
-        width,
-        height,
-        rotation: ((rotation || 0) % 360 + 360) % 360,
-      })),
-    };
-    await dbAction('readwrite', (store) => store.put(documentRecord));
-    currentId = documentRecord.id;
-    currentCreatedAt = documentRecord.createdAt;
-    isDirty = false;
-    setStatus('Documento salvato in archivio.');
-    await renderArchive();
-  } finally {
-    isBusy = false;
-    updateButtons(true);
-  }
+  const now = new Date().toISOString();
+  const documentRecord = {
+    id: currentId || uid(),
+    title: safeName(titleInput.value),
+    createdAt: now,
+    updatedAt: now,
+    pages: pages.map(({ id, name, blob, rotation, crop, croppedBlob, cropQuad, editedBlob }) => ({ id, name, blob, rotation, crop, croppedBlob, cropQuad, editedBlob })),
+  };
+  await dbAction('readwrite', (store) => store.put(documentRecord));
+  currentId = documentRecord.id;
+  setStatus('Documento salvato in archivio.');
+  await renderArchive();
 }
 
 async function renderArchive() {
@@ -276,64 +135,26 @@ async function renderArchive() {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   archiveEmptyEl.hidden = documents.length > 0;
   archiveEl.replaceChildren(...documents.map((doc) => {
-    const isActive = doc.id === currentId;
     const row = document.createElement('article');
-    row.className = isActive ? 'doc is-active' : 'doc';
+    row.className = 'doc';
     const info = document.createElement('div');
-    const head = document.createElement('div');
-    head.className = 'doc-head';
     const heading = document.createElement('strong');
     heading.textContent = doc.title;
-    head.append(heading);
-    if (isActive) {
-      const badge = document.createElement('span');
-      badge.className = 'badge';
-      badge.textContent = 'In modifica';
-      head.append(badge);
-    }
     const detail = document.createElement('p');
-    const pageCount = doc.pages.length;
-    detail.textContent = `${pageCount} ${pageCount === 1 ? 'pagina' : 'pagine'} · ${new Date(doc.updatedAt).toLocaleString('it-IT')}`;
-    info.append(head, detail);
+    detail.textContent = `${doc.pages.length} pagine · ${new Date(doc.updatedAt).toLocaleString('it-IT')}`;
+    info.append(heading, detail);
     const actions = document.createElement('div');
     actions.className = 'doc-actions';
     const open = document.createElement('button');
-    open.type = 'button';
     open.textContent = 'Apri';
-    open.setAttribute('aria-label', `Apri ${doc.title}`);
-    open.addEventListener('click', async () => {
-      if (isBusy) return;
-      if (isDirty && pages.length > 0 && doc.id !== currentId) {
-        const ok = await confirmModal({
-          title: 'Aprire un altro documento?',
-          message: 'Le modifiche non salvate al documento aperto andranno perse.',
-          confirmLabel: 'Apri comunque',
-        });
-        if (!ok) return;
-      }
-      loadDocument(doc);
-    });
+    open.addEventListener('click', () => loadDocument(doc));
     const remove = document.createElement('button');
-    remove.type = 'button';
     remove.className = 'secondary';
     remove.textContent = 'Elimina';
-    remove.setAttribute('aria-label', `Elimina ${doc.title}`);
     remove.addEventListener('click', async () => {
-      if (isBusy) return;
-      const ok = await confirmModal({
-        title: 'Eliminare documento?',
-        message: `“${doc.title}” verrà rimosso dall’archivio su questo dispositivo.`,
-        confirmLabel: 'Elimina',
-      });
-      if (!ok) return;
+      if (!confirm(`Eliminare “${doc.title}” dall’archivio?`)) return;
       await dbAction('readwrite', (store) => store.delete(doc.id));
-      if (currentId === doc.id) {
-        currentId = null;
-        currentCreatedAt = null;
-        isDirty = pages.length > 0;
-        updateButtons(true);
-      }
-      setStatus('Documento eliminato dall’archivio.');
+      if (currentId === doc.id) currentId = null;
       await renderArchive();
     });
     actions.append(open, remove);
@@ -345,42 +166,34 @@ async function renderArchive() {
 function loadDocument(doc) {
   pages.forEach((page) => URL.revokeObjectURL(page.url));
   currentId = doc.id;
-  currentCreatedAt = doc.createdAt || doc.updatedAt;
-  isDirty = false;
   titleInput.value = doc.title;
-  pages = doc.pages.map((page) => ({
-    ...page,
-    rotation: ((page.rotation || 0) % 360 + 360) % 360,
-    url: URL.createObjectURL(page.blob),
-  }));
+  pages = doc.pages.map((page) => ({ crop:{l:0,r:0,t:0,b:0}, ...page, url: URL.createObjectURL(page.blob) }));
   renderPages();
-  renderArchive().catch((error) => setStatus(error.message));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-async function preparePdfImage(page) {
-  const rotation = ((page.rotation || 0) % 360 + 360) % 360;
-  if (page.blob && page.blob.type === 'image/jpeg' && page.width && page.height) {
-    return {
-      bytes: new Uint8Array(await page.blob.arrayBuffer()),
-      width: page.width,
-      height: page.height,
-      rotation,
-    };
-  }
-  const normalized = await normalizeImageBlob(page.blob);
-  const oldUrl = page.url;
-  page.blob = normalized.blob;
-  page.width = normalized.width;
-  page.height = normalized.height;
-  page.url = URL.createObjectURL(normalized.blob);
-  if (oldUrl) URL.revokeObjectURL(oldUrl);
-  return {
-    bytes: new Uint8Array(await normalized.blob.arrayBuffer()),
-    width: normalized.width,
-    height: normalized.height,
-    rotation,
-  };
+async function pageToJpeg(page) {
+  const bitmap = await createImageBitmap(page.editedBlob || page.croppedBlob || page.blob);
+  const rotated = page.rotation % 180 !== 0;
+  const crop = page.crop || {l:0,r:0,t:0,b:0};
+  const sx = bitmap.width*crop.l/100, sy = bitmap.height*crop.t/100;
+  const sw = bitmap.width*(100-crop.l-crop.r)/100, sh = bitmap.height*(100-crop.t-crop.b)/100;
+  const q=document.getElementById('quality')?.value||'balanced'; const maxDim=q==='light'?1100:q==='high'?2400:1800; const scale = Math.min(1, maxDim / Math.max(sw, sh));
+  const width = Math.round(sw * scale);
+  const height = Math.round(sh * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = rotated ? height : width;
+  canvas.height = rotated ? width : height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(page.rotation * Math.PI / 180);
+  ctx.drawImage(bitmap, sx, sy, sw, sh, -width / 2, -height / 2, width, height);
+  bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', q==='light'?0.62:q==='high'?0.94:0.82));
+  if (!blob) throw new Error('Impossibile preparare una pagina.');
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
 }
 
 function buildPdf(images) {
@@ -406,32 +219,15 @@ function buildPdf(images) {
     const pageId = pageIds[index];
     const contentId = pageId + 1;
     const imageId = pageId + 2;
-    const rot = image.rotation || 0;
-    const rotated = rot === 90 || rot === 270;
-    const effW = rotated ? image.height : image.width;
-    const effH = rotated ? image.width : image.height;
-    const landscape = effW > effH;
-    const pageWidth = landscape ? 841.89 : 595.28;
-    const pageHeight = landscape ? 595.28 : 841.89;
+    const pageWidth = 595.28;
+    const pageHeight = 841.89;
     const margin = 24;
-    const scale = Math.min((pageWidth - margin * 2) / effW, (pageHeight - margin * 2) / effH);
-    const W = effW * scale;
-    const H = effH * scale;
-    const x = (pageWidth - W) / 2;
-    const y = (pageHeight - H) / 2;
-
-    let matrix;
-    if (rot === 90) {
-      matrix = `0 ${(-H).toFixed(2)} ${W.toFixed(2)} 0 ${x.toFixed(2)} ${(y + H).toFixed(2)}`;
-    } else if (rot === 180) {
-      matrix = `${(-W).toFixed(2)} 0 0 ${(-H).toFixed(2)} ${(x + W).toFixed(2)} ${(y + H).toFixed(2)}`;
-    } else if (rot === 270) {
-      matrix = `0 ${H.toFixed(2)} ${(-W).toFixed(2)} 0 ${(x + W).toFixed(2)} ${y.toFixed(2)}`;
-    } else {
-      matrix = `${W.toFixed(2)} 0 0 ${H.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)}`;
-    }
-
-    const content = `q ${matrix} cm /Im${index} Do Q`;
+    const scale = Math.min((pageWidth - margin * 2) / image.width, (pageHeight - margin * 2) / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    const x = (pageWidth - width) / 2;
+    const y = (pageHeight - height) / 2;
+    const content = `q ${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im${index} Do Q`;
     object(pageId, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im${index} ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`);
     object(contentId, () => {
       text(`<< /Length ${encoder.encode(content).length} >>\nstream\n${content}\nendstream`);
@@ -455,7 +251,7 @@ async function createPdf() {
   if (!pages.length) throw new Error('Aggiungi almeno una pagina.');
   setStatus('Creazione PDF sul dispositivo…');
   const images = [];
-  for (const page of pages) images.push(await preparePdfImage(page));
+  for (const page of pages) images.push(await pageToJpeg(page));
   const blob = buildPdf(images);
   setStatus(`PDF pronto: ${(blob.size / 1024).toFixed(0)} KB.`);
   return blob;
@@ -470,65 +266,26 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-titleInput.addEventListener('input', () => {
-  if (pages.length > 0 || currentId) isDirty = true;
-});
-importBtn.addEventListener('click', () => { if (!isBusy) $('#import').click(); });
-cameraBtn.addEventListener('click', () => { if (!isBusy) $('#camera').click(); });
-$('#import').addEventListener('change', (event) => {
-  addFiles(event.target.files).catch((error) => setStatus(error.message));
-  event.target.value = '';
-});
-$('#camera').addEventListener('change', (event) => {
-  addFiles(event.target.files).catch((error) => setStatus(error.message));
-  event.target.value = '';
-});
-newDocBtn.addEventListener('click', async () => {
-  if (isBusy) return;
-  if (isDirty && pages.length > 0) {
-    const ok = await confirmModal({
-      title: 'Nuovo documento?',
-      message: 'Le modifiche non salvate al documento aperto andranno perse.',
-      confirmLabel: 'Crea nuovo',
-    });
-    if (!ok) return;
-  }
-  resetEditor().catch((error) => setStatus(error.message));
-});
+$('#import').addEventListener('change', (event) => { addFiles(event.target.files); event.target.value = ''; });
+$('#camera').addEventListener('change', (event) => { addFiles(event.target.files); event.target.value = ''; });
 $('#save').addEventListener('click', () => saveDocument().catch((error) => setStatus(error.message)));
 $('#refresh').addEventListener('click', () => renderArchive().catch((error) => setStatus(error.message)));
 $('#pdf').addEventListener('click', async () => {
-  if (isBusy || !pages.length) return;
-  isBusy = true;
-  updateButtons(true);
-  try {
-    download(await createPdf(), `${safeName(titleInput.value)}.pdf`);
-  } catch (error) {
-    setStatus(error.message);
-  } finally {
-    isBusy = false;
-    updateButtons(true);
-  }
+  try { download(await createPdf(), `${safeName(titleInput.value)}.pdf`); }
+  catch (error) { setStatus(error.message); }
 });
 $('#share').addEventListener('click', async () => {
-  if (isBusy || !pages.length) return;
-  isBusy = true;
-  updateButtons(true);
   try {
     const blob = await createPdf();
-    const filename = `${safeName(titleInput.value)}.pdf`;
-    const file = new File([blob], filename, { type: 'application/pdf' });
+    const file = new File([blob], `${safeName(titleInput.value)}.pdf`, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ title: safeName(titleInput.value), files: [file] });
     } else {
-      download(blob, filename);
+      download(blob, file.name);
       setStatus('Condivisione file non supportata: PDF scaricato.');
     }
   } catch (error) {
     if (error.name !== 'AbortError') setStatus(error.message);
-  } finally {
-    isBusy = false;
-    updateButtons(true);
   }
 });
 
@@ -547,3 +304,74 @@ $('#install').addEventListener('click', async () => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js');
 renderPages();
 renderArchive().catch((error) => setStatus(error.message));
+
+function editCrop(page){
+  page.crop ||= {l:0,r:0,t:0,b:0};
+  const dlg=document.getElementById('cropDialog'), img=document.getElementById('cropImg'), frame=document.getElementById('cropFrame');
+  img.src=page.url;
+  const fields={l:document.getElementById('cropL'),r:document.getElementById('cropR'),t:document.getElementById('cropT'),b:document.getElementById('cropB')};
+  Object.entries(fields).forEach(([k,input])=>{input.value=page.crop[k];input.oninput=()=>{page.crop[k]=+input.value;frame.style.inset=`${page.crop.t}% ${page.crop.r}% ${page.crop.b}% ${page.crop.l}%`}});
+  frame.style.inset=`${page.crop.t}% ${page.crop.r}% ${page.crop.b}% ${page.crop.l}%`;
+  document.getElementById('cropReset').onclick=()=>{page.crop={l:0,r:0,t:0,b:0};Object.values(fields).forEach(i=>i.value=0);frame.style.inset='0'};
+  dlg.onclose=()=>renderPages();
+  dlg.showModal();
+}
+
+
+async function detectQuad(blob){
+ try{
+  const bmp=await createImageBitmap(blob); const w=320,h=Math.max(1,Math.round(320*bmp.height/bmp.width));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);bmp.close();
+  const d=x.getImageData(0,0,w,h).data, gray=new Float32Array(w*h); let sum=0;
+  for(let i=0;i<w*h;i++){gray[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];sum+=gray[i];}
+  const mean=sum/(w*h); let pts=[];
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(gray[yy*w+xx]>mean+18)pts.push([xx,yy]);
+  if(pts.length<w*h*.08||pts.length>w*h*.92)return null;
+  const pick=fn=>pts.reduce((a,p)=>fn(p)<fn(a)?p:a,pts[0]);
+  const tl=pick(p=>p[0]+p[1]),tr=pick(p=>p[1]-p[0]),br=pick(p=>-(p[0]+p[1])),bl=pick(p=>p[0]-p[1]);
+  return [tl,tr,br,bl].map(p=>({x:p[0]/w,y:p[1]/h}));
+ }catch{return null;}
+}
+async function editPerspective(page){
+ if(!page.cropQuad){const q=await detectQuad(page.blob); if(q){page.cropQuad=q; setStatus('Angoli rilevati in automatico: correggili se serve.');}}
+
+ const dlg=document.getElementById('perspDialog'), box=document.getElementById('perspBox');
+ FoglioProntoPerspectiveCrop.createPerspectiveCrop({container:box,imageUrl:page.url,initialQuad:page.cropQuad,
+  onCancel:()=>dlg.close(),
+  onApply:async(quad,onProgress)=>{
+    page.croppedBlob=await FoglioProntoPerspectiveCrop.warpBlobToJpeg(page.blob,quad,{onProgress,maxDimension:1800,quality:.9});
+    page.cropQuad=quad;
+    if(page.croppedUrl)URL.revokeObjectURL(page.croppedUrl);
+    page.croppedUrl=URL.createObjectURL(page.croppedBlob);
+    renderPages(); setTimeout(()=>dlg.close(),500);
+  }});
+ dlg.showModal();
+}
+
+let editTarget=null;
+function editPage(page){
+ editTarget=page;
+ const dlg=document.getElementById('editDialog'), img=document.getElementById('editImg'), cv=document.getElementById('drawCanvas');
+ img.src=page.croppedUrl||page.url; img.style.filter='';
+ img.onload=()=>{cv.width=img.clientWidth;cv.height=img.clientHeight;cv.getContext('2d').clearRect(0,0,cv.width,cv.height);};
+ const mode=document.getElementById('editMode'), range=document.getElementById('contrastRange');
+ const upd=()=>{const c=range.value; img.style.filter=mode.value==='gray'?'grayscale(1) contrast(1.15)':mode.value==='bw'?'grayscale(1) contrast(2.2) brightness(1.08)':mode.value==='contrast'?`contrast(${c}%) saturate(.75)`:`contrast(${c}%)`;};
+ mode.onchange=upd; range.oninput=upd; upd();
+ let drawing=false,last=null;
+ cv.onpointerdown=e=>{drawing=true;last=[e.offsetX,e.offsetY];cv.setPointerCapture(e.pointerId);};
+ cv.onpointermove=e=>{if(!drawing)return;const x=cv.getContext('2d');x.strokeStyle='#dc2626';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(e.offsetX,e.offsetY);x.stroke();last=[e.offsetX,e.offsetY];};
+ cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+ document.getElementById('clearDraw').onclick=()=>cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+ document.getElementById('cancelEdit').onclick=()=>dlg.close();
+ document.getElementById('applyEdit').onclick=async()=>{
+   const bmp=await createImageBitmap(page.croppedBlob||page.blob);
+   const out=document.createElement('canvas');out.width=bmp.width;out.height=bmp.height;
+   const x=out.getContext('2d');x.filter=img.style.filter;x.drawImage(bmp,0,0);x.filter='none';
+   x.drawImage(cv,0,0,out.width,out.height);
+   page.editedBlob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));
+   if(page.editedUrl)URL.revokeObjectURL(page.editedUrl);
+   page.editedUrl=URL.createObjectURL(page.editedBlob);
+   renderPages();dlg.close();setStatus('Pulizia/annotazioni applicate.');
+ };
+ dlg.showModal();
+}

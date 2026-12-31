@@ -1,0 +1,21 @@
+.pc-scroll{position:relative;height:1050svh;background:#04060c}
+.pc-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#04060c}
+.pc-art{position:absolute;inset:0;background:url('hero-keyart.jpg?v=15') center/cover no-repeat;filter:brightness(.55)}
+#pcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
+#pcCanvas.on{opacity:1}
+.pc-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,10,.82),rgba(2,4,10,.28) 46%,transparent 68%),linear-gradient(0deg,rgba(2,4,10,.72),transparent 42%)}
+.pc-copy{position:absolute;z-index:3;left:max(24px,6vw);top:50%;transform:translateY(-50%);max-width:560px;color:#fff;pointer-events:none}
+.pc-kicker{text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;color:#b9c8ff}
+.pc-copy h1{font-size:clamp(3rem,8.5vw,7rem);line-height:.92;margin:.15em 0;text-shadow:0 8px 40px #000}
+.pc-copy p{font-size:clamp(1.05rem,2.3vw,1.4rem);max-width:32rem;text-shadow:0 3px 18px #000}
+.pc-app-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;opacity:0;pointer-events:none;transform:translateY(18px);transition:.45s}
+.pc-app-cta.on{opacity:1;pointer-events:auto;transform:none}
+.pc-app-cta .is-disabled{opacity:.72;cursor:default}
+.pc-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;opacity:0;pointer-events:none;transform:translateY(18px);transition:.45s}
+.pc-cta.on{opacity:1;pointer-events:auto;transform:none}
+.pc-hint{position:absolute;z-index:3;right:24px;bottom:24px;color:#dbe4ff;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 12px #000}
+.pc-progress{position:absolute;z-index:4;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#6d7cff,#b56cff,#39e6c3)}
+@media(max-width:700px){.pc-art{background-image:url('hero-keyart-mobile.jpg?v=15')}.pc-shade{background:linear-gradient(0deg,rgba(2,4,10,.9),rgba(2,4,10,.18) 58%,rgba(2,4,10,.3))}.pc-copy{left:20px;right:20px;top:auto;bottom:78px;transform:none}.pc-copy h1{font-size:clamp(2.8rem,16vw,4.6rem)}.pc-hint{left:20px;right:auto;bottom:30px}}
+@media(prefers-reduced-motion:reduce){.pc-scroll{height:100svh}}
+
+.pc-version{position:absolute;z-index:5;right:14px;top:76px;padding:3px 8px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 12px system-ui;letter-spacing:.08em}

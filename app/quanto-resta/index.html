@@ -1,0 +1,37 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Budget Casa</title><meta name="description" content="Entrate, spese, bollette e salvadanaio. Dati solo sul tuo telefono."><meta name="theme-color" content="#fff7e8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="app.css?v=5"></head>
+<body><header><a class="back" href="../../">← Catalogo</a><div class="brand"><img src="icons/icon.svg" alt=""><div><h1>Budget Casa</h1><p><span class="mercatino">MERCATO VIVO</span> · il conto della casa</p></div></div>
+<div class="month"><button id="prevM" aria-label="Mese precedente">‹</button><strong id="monthLabel"></strong><button id="nextM" aria-label="Mese successivo">›</button></div></header>
+<main>
+<section class="hero card"><div class="heroTop"><span>Ti restano</span><button id="eyeBtn" class="eye" aria-label="Nascondi importi" aria-pressed="false" title="Nascondi/mostra importi">👁️</button></div><strong id="available">€ 0,00</strong><small id="availNote"></small>
+<div class="grid4"><div><span>Entrate</span><b id="sumIn" class="pos"></b></div><div><span>Spese</span><b id="sumOut" class="neg"></b></div><div><span>Scadenze pagate</span><b id="sumBills" class="neg"></b></div><div><span>Accantonato</span><b id="sumSave" class="gold"></b></div></div>
+<p class="commit" id="commit"></p><div class="barcode" aria-hidden="true"></div><small class="receiptNo">Budget Casa · scontrino del mese</small></section>
+<section class="quick"><button data-add="income">＋ Entrata</button><button data-add="expense">＋ Spesa</button><button data-add="bill">＋ Scadenza</button><button data-add="saving">🐷 Salvadanaio</button></section>
+<section class="card catsCard"><div class="sectionHead"><div><h2>Le tue schede</h2><p class="muted">Categorie personalizzate: aggiungine quante vuoi, cambia icona, foto e colore.</p></div><button id="addCat" class="addCat">＋ Nuova scheda</button></div><div id="catCards" class="catCards"></div></section>
+<section class="card scan"><h2>📷 Scansiona</h2><p class="muted">Foto scontrino, foto bolletta o PDF bolletta: lettura sul telefono, poi controlli e correggi prima di salvare. Niente viene salvato in automatico.</p>
+<div class="scanBtns"><label class="scanBtn">🧾 Foto scontrino<input type="file" id="scanReceipt" accept="image/*" capture="environment" hidden></label><label class="scanBtn">💡 Foto bolletta<input type="file" id="scanBillImg" accept="image/*" capture="environment" hidden></label><label class="scanBtn">📄 PDF bolletta<input type="file" id="scanBillPdf" accept="application/pdf,.pdf" hidden></label></div>
+<p id="scanStatus" class="muted" role="status"></p></section>
+<section class="card" id="remCard"><h2>🔔 Promemoria pagamenti e scadenze</h2><div id="remBanner"></div>
+<label class="check"><input type="checkbox" id="remEnabled"> Attiva promemoria per bollette e scadenze</label>
+<label>Avvisami<select id="remDays"><option value="0">Il giorno della scadenza</option><option value="1">1 giorno prima</option><option value="2">2 giorni prima</option><option value="3">3 giorni prima</option><option value="5">5 giorni prima</option><option value="7">7 giorni prima</option></select></label>
+<div class="actions"><button id="remNotify">Attiva notifiche</button></div><p id="remStatus" class="muted"></p>
+<p class="muted">Senza server, il controllo avviene quando apri l'app: se le notifiche sono permesse ricevi anche la notifica del telefono, altrimenti resta l'avviso qui sopra.</p></section>
+<section class="card" id="tipsCard"><h2>Consigli semplici</h2><ul id="tips"></ul></section>
+<section class="card"><h2>Entrate del mese</h2><ul id="incomeList" class="list"></ul></section>
+<section class="card"><h2>Spese del mese</h2><div id="catBars"></div><ul id="expenseList" class="list"></ul></section>
+<section class="card"><h2>Bollette e scadenze</h2><ul id="billList" class="list"></ul></section>
+<section class="card pig"><h2>🐷 Salvadanaio</h2><div id="goalBox"></div><ul id="savingList" class="list"></ul></section>
+<section class="card"><h2>Dati ed export</h2><p class="muted">Tutto resta in questo browser, sul telefono. Nessun account, nessun invio a server, nessun IBAN o carta.</p>
+<div class="actions"><button id="expCsv">Export CSV</button><button id="expJson">Export JSON</button><button id="expEnc">Backup cifrato</button><label class="fileBtn">Importa<input type="file" id="impFile" accept=".json,application/json" hidden></label><button id="wipe" class="danger">Cancella tutti i dati</button></div>
+<details><summary>Come funziona il disponibile</summary><p>Entrate del mese − spese − scadenze pagate nel mese − versamenti nel salvadanaio. Le scadenze ancora da pagare sono mostrate come impegni prossimi e non vengono sottratte due volte.</p></details></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="form"><h2 id="dlgTitle"></h2><div id="fields"></div><div class="dlgBtns"><button value="cancel" formnovalidate>Annulla</button><button id="saveBtn" value="save" class="primary">Salva</button></div></form></dialog>
+<dialog id="scanDlg"><form method="dialog" id="scanForm"><h2>Controlla prima di salvare</h2><p class="muted">Ho letto il documento sul telefono: correggi quello che serve.</p>
+<label>Tipo<select name="kind"><option value="expense">Spesa (scontrino)</option><option value="bill">Bolletta</option></select></label>
+<label>Fornitore / descrizione<input name="label" required></label>
+<label>Categoria (solo spesa)<select name="category" id="scanCategory"></select></label>
+<label>Importo €<input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"></label>
+<label>Data / scadenza<input name="date" type="date" required></label>
+<details><summary>Testo letto</summary><pre id="scanRaw"></pre></details>
+<div class="dlgBtns"><button value="cancel" formnovalidate>Annulla</button><button value="save" class="primary">Conferma e salva</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js?v=5"></script></body></html>

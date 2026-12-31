@@ -1,0 +1,14 @@
+.pc-scroll{position:relative;height:320vh;background:#05070d}
+.pc-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#05070d}
+.pc-art{position:absolute;inset:-4%;background:url('hero-keyart.jpg?v=11') center/cover no-repeat;transform:scale(1.08);transform-origin:68% 55%;will-change:transform,filter}
+.pc-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,5,12,.88),rgba(3,5,12,.45) 48%,rgba(3,5,12,.08)),linear-gradient(0deg,rgba(3,5,12,.75),transparent 45%)}
+.pc-copy{position:absolute;z-index:3;left:max(24px,6vw);top:50%;transform:translateY(-50%);max-width:620px;color:#fff}
+.pc-kicker{text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;color:#b9c8ff}
+.pc-copy h1{font-size:clamp(3rem,9vw,7.5rem);line-height:.92;margin:.15em 0;text-shadow:0 8px 40px #000}
+.pc-copy p{font-size:clamp(1.05rem,2.4vw,1.45rem);max-width:34rem;text-shadow:0 3px 18px #000}
+.pc-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.pc-hint{position:absolute;z-index:3;right:24px;bottom:24px;color:#dbe4ff;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.pc-progress{position:absolute;z-index:4;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#6d7cff,#b56cff,#39e6c3)}
+@media(max-width:700px){.pc-scroll{height:260svh}.pc-art{background-image:url('hero-keyart-mobile.jpg?v=11');background-position:62% center}.pc-shade{background:linear-gradient(0deg,rgba(3,5,12,.92),rgba(3,5,12,.25) 62%,rgba(3,5,12,.35))}.pc-copy{left:20px;right:20px;top:auto;bottom:76px;transform:none}.pc-copy h1{font-size:clamp(3rem,17vw,5rem)}.pc-hint{left:20px;right:auto;bottom:28px}}
+@media(prefers-reduced-motion:reduce){.pc-scroll{height:100svh}.pc-art{transform:none!important}}
+.pc-cta{opacity:0;pointer-events:none;transform:translateY(18px);transition:.45s}.pc-cta.on{opacity:1;pointer-events:auto;transform:none}
