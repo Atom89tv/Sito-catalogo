@@ -350,7 +350,7 @@ export function parseGcodeHeader(gcodeText) {
   const configEnd = text.indexOf("CONFIG_BLOCK_END");
   const usefulEnd = Math.max(headerEnd, configEnd);
   const headTailLimit = 250000;
-  const scoped = text.length > headTailLimit * 2
+  const scoped = text.length > headTailLimit
     ? `${text.slice(0, headTailLimit)}\n${text.slice(-headTailLimit)}`
     : usefulEnd >= 0
       ? text.slice(0, Math.min(text.length, usefulEnd + 2000))
@@ -960,7 +960,7 @@ export function createSpool(input = {}) {
 
 export function updateSpool(existing = {}, input = {}) {
   const base = createSpool(existing);
-  const merged = { ...base };
+  const merged = { ...existing, ...base };
   for (const [key, value] of Object.entries(input || {})) {
     if (value === undefined) continue;
     if (key === "amsSlot" && value === null) continue;
@@ -976,7 +976,7 @@ export function updateSpool(existing = {}, input = {}) {
   if (input?.amsSlot === undefined || input?.amsSlot === null) {
     merged.amsSlot = base.amsSlot;
   }
-  return createSpool(merged);
+  return { ...merged, ...createSpool(merged) };
 }
 
 export function resolveActualGramsBySlot(lines = [], { completionPercent = 100, actualGramsRaw = "" } = {}) {
