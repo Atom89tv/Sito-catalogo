@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090f">
-<meta name="description" content="PDF Creator: foto e immagini diventano un PDF ordinato, direttamente sul dispositivo. Senza account.">
+<meta name="description" content="PDF Creator: foto e immagini diventano un PDF A4 ordinato, direttamente sul dispositivo. Senza account.">
 <title>PDF Creator — PDF locale, senza account</title>
 <link rel="icon" href="../../assets/icons/fogliopronto.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="../../app/foglio-pronto/icons/icon-180.png">
 <link rel="stylesheet" href="../../assets/design-system-hero.css">
 </head>
 <body>
@@ -17,9 +18,9 @@
 <main>
 <section class="project-hero"><div class="shell hero__grid">
 <div>
-<span class="eyebrow">Documenti · PWA · MVP locale v0.1.0</span>
+<span class="eyebrow">Documenti · PWA · MVP locale</span>
 <h1>PDF Creator</h1>
-<p class="lead">Trasforma foto e immagini in un PDF ordinato, direttamente sul dispositivo. Niente viene caricato online.</p>
+<p class="lead">Trasforma foto e immagini in un PDF A4 ordinato, direttamente sul dispositivo. Niente viene caricato online.</p>
 <div class="actions">
 <a class="btn btn--primary" href="../../app/foglio-pronto/">Apri PDF Creator</a>
 <a class="btn btn--ghost" href="../../#progetti">Tutti i progetti</a>
@@ -34,24 +35,39 @@
 <section class="section"><div class="shell">
 <h2 class="reveal">Tre passi</h2>
 <div class="steps">
-<article class="step reveal"><b>01</b><h3>Importa o fotografa</h3><p>Scegli immagini o scatta la foto del documento.</p></article>
-<article class="step reveal reveal--delay-1"><b>02</b><h3>Ordina le pagine</h3><p>Aggiungi, elimina, riordina e ruota le pagine.</p></article>
-<article class="step reveal reveal--delay-2"><b>03</b><h3>Crea e condividi il PDF</h3><p>PDF A4 generato sul dispositivo, archivio locale, condivisione o download.</p></article>
+<article class="step reveal"><b>01</b><h3>Importa o fotografa</h3><p>Scegli immagini o scatta la foto del documento dal telefono.</p></article>
+<article class="step reveal reveal--delay-1"><b>02</b><h3>Raddrizza e sistema</h3><p>Regola bordi, raddrizza gli angoli con lente di precisione, applica filtri B/N, firma a mano libera e ruota o riordina le pagine.</p></article>
+<article class="step reveal reveal--delay-2"><b>03</b><h3>Crea e condividi il PDF</h3><p>PDF A4 con orientamento verticale/orizzontale automatico, scelta qualità, archivio locale, condivisione o download.</p></article>
 </div></div></section>
 
 <section class="section" id="privacy"><div class="shell">
 <h2 class="reveal">Dove restano i documenti</h2>
-<p class="reveal">Sul tuo dispositivo, nella memoria locale del browser. Nessun account, nessun invio a un server. Il browser può liberare spazio: esporta i PDF importanti. In questa prima versione non ci sono rilevamento automatico dei bordi, ritaglio prospettico né OCR, e il PDF è composto da immagini, quindi il testo non è ricercabile.</p>
+<p class="reveal">Sul tuo dispositivo, nella memoria locale del browser (IndexedDB). Nessun account, nessun invio a un server. Il browser può liberare spazio: esporta sempre i PDF importanti. Include regolazione bordi, raddrizzamento prospettico con lente di ingrandimento, pulizia B/N o contrasto e firma disegnata a mano libera; il PDF è composto da immagini delle pagine, quindi il testo non è ricercabile (niente OCR).</p>
 </div></section>
 
 <section class="section faq"><div class="shell">
 <h2 class="reveal">Domande frequenti</h2>
 <details class="reveal"><summary>Devo registrarmi?</summary><p>No. Apri l'app e la usi. Puoi aggiungerla alla schermata Home.</p></details>
 <details class="reveal"><summary>Funziona offline?</summary><p>Sì, dopo la prima apertura la schermata dell'app e l'archivio locale restano disponibili senza rete.</p></details>
-<details class="reveal"><summary>Le foto vengono caricate online?</summary><p>No. Elaborazione e PDF avvengono sul dispositivo.</p></details>
+<details class="reveal"><summary>Le foto vengono caricate online?</summary><p>No. Elaborazione, raddrizzamento e PDF avvengono interamente sul dispositivo.</p></details>
 </div></section>
 </main>
-<footer class="footer"><div class="shell"><p>PDF Creator v0.1.0 — prima versione locale, in evoluzione.</p></div></footer>
-<script src="../../assets/hero-scroll.js" defer></script>
+<footer class="footer"><div class="shell"><p>PDF Creator — app locale, in evoluzione.</p></div></footer>
+<script>
+(() => {
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      }
+    }, { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
+    setTimeout(() => els.forEach((el) => el.classList.add('is-visible')), 700);
+  } else {
+    els.forEach((el) => el.classList.add('is-visible'));
+  }
+})();
+</script>
 </body>
 </html>

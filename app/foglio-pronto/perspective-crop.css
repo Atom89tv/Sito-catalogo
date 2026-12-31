@@ -1,15 +1,15 @@
 .pcrop{display:grid;gap:14px}
-.pcrop__stage{position:relative;overflow:hidden;border-radius:18px;background:#0f172a;touch-action:none;user-select:none}
-.pcrop__image{display:block;width:100%;height:auto;max-height:72svh;object-fit:contain;pointer-events:none}
+.pcrop__stage{position:relative;overflow:hidden;border-radius:18px;background:#0f172a;touch-action:none;user-select:none;width:fit-content;max-width:100%;margin:0 auto}
+.pcrop__image{display:block;width:auto;height:auto;max-width:100%;max-height:68svh;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .pcrop__overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pcrop__polygon{fill:rgba(34,211,238,.14);stroke:#22d3ee;stroke-width:.7;vector-effect:non-scaling-stroke}
-.pcrop__handle{position:absolute;width:44px;height:44px;border:3px solid #fff;border-radius:50%;background:rgba(37,99,235,.92);box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+.pcrop__handle{position:absolute;width:44px;height:44px;border:3px solid #fff;border-radius:50%;background:rgba(37,99,235,.92);box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translate(-50%,-50%);cursor:grab;touch-action:none;padding:0;min-height:44px}
 .pcrop__handle:active{cursor:grabbing;transform:translate(-50%,-50%) scale(1.12)}
 .pcrop__handle:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
-.pcrop__status{margin:0;color:#5b6577}
-.pcrop__actions{display:flex;flex-wrap:wrap;gap:10px}
-.pcrop__actions button{min-height:46px;padding:11px 15px;border:1px solid #2563eb;border-radius:13px;background:#fff;color:#2563eb;font:inherit;font-weight:720;cursor:pointer}
-.pcrop__actions .pcrop__primary{background:#2563eb;color:#fff}
+.pcrop__status{margin:0;color:#a7b0c0;text-align:center}
+.pcrop__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcrop__actions button{min-height:46px;padding:11px 15px;border:1px solid rgba(56,189,248,.45);border-radius:13px;background:rgba(255,255,255,.06);color:#e0f2fe;font:inherit;font-weight:720;cursor:pointer}
+.pcrop__actions .pcrop__primary{background:#38bdf8;border-color:#38bdf8;color:#07090f}
 
 .pcrop__loupe{display:none;position:absolute;width:132px;height:132px;transform:translateX(-50%);border:3px solid #fff;border-radius:50%;background-color:#000;background-repeat:no-repeat;box-shadow:0 14px 36px rgba(0,0,0,.55);pointer-events:none;z-index:5}
 .pcrop__loupe span{position:absolute;left:50%;top:50%;width:18px;height:18px;border:3px solid #22d3ee;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(0,0,0,.45)}

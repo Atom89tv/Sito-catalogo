@@ -7,13 +7,14 @@
 <meta name="description" content="Ping Play: trova il punto migliore in casa per l'hotspot del telefono e riduci il lag sulla PlayStation.">
 <title>Ping Play — Hotspot per giocare senza lag</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <header class="top">
   <a class="back" href="../../#progetti">← Catalogo</a>
-  <span class="ver">v0.2.0</span>
+  <span class="ver">v0.3.0</span>
 </header>
 <main>
   <section class="hero">
@@ -22,7 +23,7 @@
     <p class="lead">Trova dove il telefono prende meglio per giocare. Nessuna magia: il segnale lo decide l'operatore. Ma il <strong>punto in casa</strong>, la <strong>banda hotspot</strong> e i <strong>download in sottofondo</strong> li decidi tu. Qui li misuri e li sistemi, passo passo.</p>
     <div class="gauge" aria-live="polite">
       <div class="gauge__num" id="bigPing">—</div>
-      <div class="gauge__unit">ms di ping web<br><span id="bigVerdict">fai il primo test</span></div>
+      <div class="gauge__unit">ms RTT reale<br><span id="bigVerdict">fai il primo test</span></div>
     </div>
     <div class="stats">
       <div><b id="stAvg">—</b><span>media</span></div>
@@ -36,14 +37,14 @@
       <div><span>⬇ Download</span><b id="bigDown">—</b><small>Mbps</small></div>
       <div><span>⬆ Upload</span><b id="bigUp">—</b><small>Mbps</small></div>
     </div>
-    <label class="mode">Tipo test
+    <label class="mode" for="testMode">Tipo test
       <select id="testMode">
-        <option value="light">Leggero · circa 4 MB di dati</option>
-        <option value="full">Completo · circa 11 MB di dati</option>
+        <option value="light">Leggero · ~5–12 MB (risparmia giga)</option>
+        <option value="full">Completo · ~15–40 MB (più preciso su 5G/Wi-Fi)</option>
       </select>
     </label>
-    <button class="cta" id="btnPing">▶ Test completo: ping + download + upload</button>
-    <p class="note" id="pingNote">Ping <em>web</em> approssimato verso questo sito (non ICMP PlayStation). Download da server speed-test LibreSpeed ad Amsterdam, upload verso server LibreSpeed a Francoforte. Numeri reali ma legati a server e percorso: perfetti per confrontare punti in casa, non una garanzia di lag in partita. Attenzione al consumo dati indicato qui sopra.</p>
+    <button type="button" class="cta" id="btnPing">▶ Test completo: ping + download + upload</button>
+    <p class="note" id="pingNote">Ping, download e upload usano la rete edge Anycast di Cloudflare (nodo italiano più vicino, es. Milano o Roma) con warm-up della connessione, sottrazione del tempo server e misura a regime oltre lo slow-start TCP. <span id="nodeInfo"></span></p>
     <div class="row">
       <button class="ghost" id="btnBaseline">Salva come PRIMA</button>
       <button class="ghost" id="btnAfter">Salva come DOPO</button>
@@ -67,7 +68,7 @@
     <p>Ogni <strong>Test qui</strong> nei punti casa misura in sequenza ping, download e upload e salva tutto con data e ora. Per giocare conta più il ping stabile che i Mbps: 10 Mbps stabili battono 100 Mbps a scatti, ma un upload quasi zero spiega party e matchmaking a singhiozzo.</p>
     <button class="cta cta--alt" id="btnDownload">Test completo qui dove sei</button>
     <p class="result" id="dlResult" aria-live="polite"></p>
-    <p class="note">Test leggero ≈ 3 MB download + 1 MB upload. Completo ≈ 8 MB + 3 MB. Se sei in hotspot con pochi giga, usa il leggero.</p>
+    <p class="note">Test leggero ≈ 5–12 MB (adattivo). Completo ≈ 15–40 MB (più preciso su 5G/Wi-Fi). Se sei in hotspot con pochi giga, usa il leggero.</p>
   </section>
 
   <section class="card">
@@ -97,6 +98,14 @@
     <p>Ping Play · Giovanni's Portfolio — dati solo su questo telefono, nessun account.</p>
   </footer>
 </main>
-<script src="app.js?v=2"></script>
+<dialog id="confirmPointDlg" aria-labelledby="confirmPointTitle" closedby="any">
+  <h1 id="confirmPointTitle" class="dialog-title">Eliminare punto?</h1>
+  <p id="confirmPointMsg" class="dialog-msg"></p>
+  <form method="dialog" class="dialog-actions">
+    <button value="cancel" autofocus>Annulla</button>
+    <button value="confirm" id="confirmPointAccept" class="danger">Conferma</button>
+  </form>
+</dialog>
+<script src="app.js?v=3"></script>
 </body>
 </html>

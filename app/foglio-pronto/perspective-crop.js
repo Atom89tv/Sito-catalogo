@@ -129,8 +129,9 @@
     const { container, imageUrl, onApply, onCancel } = options;
     let quad = (options.initialQuad || defaultQuad()).map((point) => ({ ...point }));
     const history = [];
-    container.classList.add('pcrop');
-    container.innerHTML = `
+    const wrapper = document.createElement('div');
+    wrapper.className = 'pcrop';
+    wrapper.innerHTML = `
       <div class="pcrop__stage">
         <img class="pcrop__image" alt="Foto da raddrizzare" draggable="false">
         <svg class="pcrop__overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -145,11 +146,13 @@
         <button type="button" data-action="cancel">Annulla</button>
         <button type="button" data-action="apply" class="pcrop__primary">Applica ritaglio</button>
       </div>`;
-    const stage = container.querySelector('.pcrop__stage');
-    const image = container.querySelector('.pcrop__image');
-    const polygon = container.querySelector('.pcrop__polygon');
-    const status = container.querySelector('.pcrop__status');
-    const handles = [...container.querySelectorAll('.pcrop__handle')]; const loupe = container.querySelector('.pcrop__loupe');
+    container.replaceChildren(wrapper);
+    const stage = wrapper.querySelector('.pcrop__stage');
+    const image = wrapper.querySelector('.pcrop__image');
+    const polygon = wrapper.querySelector('.pcrop__polygon');
+    const status = wrapper.querySelector('.pcrop__status');
+    const handles = [...wrapper.querySelectorAll('.pcrop__handle')];
+    const loupe = wrapper.querySelector('.pcrop__loupe');
     image.src = imageUrl;
 
     function render() {
@@ -173,21 +176,24 @@
         const index = Number(handle.dataset.index);
         const move = (moveEvent) => {
           const rect = stage.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
           quad[index] = {
             x: clamp((moveEvent.clientX - rect.left) / rect.width, 0, 1),
             y: clamp((moveEvent.clientY - rect.top) / rect.height, 0, 1),
           };
           render();
-          const zoom = 2.6, size = 132;
+          const zoom = 2.6;
+          const size = 132;
           loupe.style.display = 'block';
-          loupe.style.left = `${clamp(quad[index].x * rect.width, size/2 + 4, rect.width - size/2 - 4)}px`;
+          loupe.style.left = `${clamp(quad[index].x * rect.width, size / 2 + 4, rect.width - size / 2 - 4)}px`;
           loupe.style.top = `${quad[index].y * rect.height > size + 24 ? quad[index].y * rect.height - size - 28 : quad[index].y * rect.height + 36}px`;
           loupe.style.backgroundImage = `url(${imageUrl})`;
           loupe.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
-          loupe.style.backgroundPosition = `${size/2 - quad[index].x * rect.width * zoom}px ${size/2 - quad[index].y * rect.height * zoom}px`;
+          loupe.style.backgroundPosition = `${size / 2 - quad[index].x * rect.width * zoom}px ${size / 2 - quad[index].y * rect.height * zoom}px`;
         };
         move(event);
-        const up = () => { loupe.style.display = 'none';
+        const up = () => {
+          loupe.style.display = 'none';
           handle.removeEventListener('pointermove', move);
           handle.removeEventListener('pointerup', up);
           handle.removeEventListener('pointercancel', up);
@@ -198,7 +204,7 @@
       });
     });
 
-    container.addEventListener('click', async (event) => {
+    wrapper.addEventListener('click', async (event) => {
       const action = event.target.dataset?.action;
       if (!action) return;
       if (action === 'undo' && history.length) { quad = history.pop(); render(); }
@@ -221,7 +227,7 @@
     return {
       getQuad: () => quad.map((point) => ({ ...point })),
       setQuad(next) { pushHistory(); quad = next.map((point) => ({ ...point })); render(); },
-      destroy() { container.innerHTML = ''; container.classList.remove('pcrop'); },
+      destroy() { container.replaceChildren(); },
     };
   }
 
