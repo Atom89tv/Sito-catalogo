@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Print Calculator">
+  <rect width="512" height="512" fill="#07111f"/>
+  <g fill="none" stroke-linecap="round">
+    <circle cx="224" cy="256" r="118" stroke="#e08a4c" stroke-width="42"/>
+    <path d="M142 190a118 118 0 0 1 104-52" stroke="#ffffff" stroke-width="18" opacity=".72"/>
+    <path d="M326 206c54-14 76 34 48 66l52 34" stroke="#22d3ee" stroke-width="34"/>
+  </g>
+  <circle cx="224" cy="256" r="46" fill="#22d3ee"/>
+</svg>
