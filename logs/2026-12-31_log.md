@@ -1,37 +1,38 @@
-# Daily Handoff - 2026-12-31
+# Daily Log - 2026-12-31
 
-## 1. File modificati o creati
-- `[MOD] index.html, assets/hero-3d.js, assets/hero-controller.js` — Hero v26/v27, CORE 06 Print
-- `[MOD] app/ping-play/app.js, app/foglio-pronto/app.js` — test Cloudflare, fix PDF Creator
-- `[MOD] data/projects.json` — Print Calculator 0.1.1 in catalogo
-- `[NEW] app/print-calculator/index.html, app/print-calculator/app.js` — UI import, bobine AMS, costi, prezzo
-- `[NEW] app/print-calculator/print-core.js` — parser Bambu/Orca Ultron, v0.1.1
-- `[NEW] app/print-calculator/app.css, app/print-calculator/icons/icon.svg` — CSS Visione pulito, icona bobina
-- `[NEW] app/print-calculator/icons/icon-maskable.svg, icon-180.png, icon-192.png, icon-512.png` — icone PWA dedicate
-- `[NEW] app/print-calculator/manifest.webmanifest, app/print-calculator/service-worker.js` — PWA offline, cache v0.1.1
-- `[NEW] assets/icons/print-calculator.svg` — icona catalogo Visione
-- `[NEW] tests/print-calculator.test.mjs` — regressioni core, finale 20/20
-- `[NEW] app/pocket-pet/pet-core.js` — logica Lumì v2 Ultron, 13/13
-- `[NEW] tests/pocket-pet.test.mjs` — test decay, cibi, migrazione salvataggi
-- `[MOD] app/pocket-pet/index.html` — markup Lumì v0.2.0 integrato
-- `[NEW] app/pocket-pet/app.css, app/pocket-pet/pet-sprites.js` — console/sprite pixel Visione, integrazione in corso
-- `[NEW] app/pocket-pet/icons/icon.svg, app/pocket-pet/icons/icon-maskable.svg` — icone pet pixel Visione
-- `[MOD] app/pocket-pet/manifest.webmanifest, app/pocket-pet/service-worker.js` — PWA Lumì, integrazione in corso
-- `[NEW] daily_log.md, logs/2026-12-31_log.md` — handoff Antigravity giornaliero
+## Commit pushati oggi
+- `72da329` Ripristina Hero v25 e 5 app; `a09657e` Hero v26 Inside the Chip, Ping Play, fix PDF Creator
+- `ec9fded` Print Calculator v0.1.0; `3849079` Daily handoff; `1ee8779` Print v0.1.1 core Ultron test 19/19
+- `3c0df92` Print CSS Visione; `3b9b607` Print manifest/SW; `3c19d00` Print icone PNG; `622a3de` Print v0.1.1 dialog live test 20/20
+- `00488b7` Daily log TASK #1; `63d6fb7` Lumì v0.2.0 pet-core v2 Ultron
+- `d2bb353` Lumì UI Visione CSS/sprites/icone; `0d4d27f` Daily handoff intermedio team
+- `2c28628` Lumì integrazione Jarvis index/app.js/PWA/catalogo; `0be7481` Lumì icone PNG 180/192/512
+- `1d9382f` Lumì rimossi WebP inutilizzati; commit di questo log a seguire su main
 
-## 2. Aggiornamento mappa (per Graphify)
-- SÌ — nuovi moduli `print-core.js`, `pet-core.js`, `pet-sprites.js` (`drawScene`), test in `tests/`, Hero CORE 06.
+## File creati/modificati
+- `[Ultron] app/pocket-pet/pet-core.js` stato v2, decay cap, sonno, 4 cibi/preferito/dolci, cacchine, XP/stadi, migrazione v0.1.0
+- `[Ultron] tests/pocket-pet.test.mjs` 13 test core Lumì; `[Ultron] app/print-calculator/print-core.js, tests/print-calculator.test.mjs` TASK #1
+- `[Visione] app/pocket-pet/app.css, pet-sprites.js` console pocket 360px, drawScene pixel art 4 stanze/3 specie/stadi/pose
+- `[Visione] app/pocket-pet/icons/icon.svg, icon-maskable.svg` pixel pet; `[Jarvis] icons/icon-180.png, icon-192.png, icon-512.png` da maskable
+- `[Jarvis] app/pocket-pet/index.html, app.js` Catalogo/audio, loop, menu cibo a morsi, carezze, mini-gioco stelline, chiptune, storage try/catch
+- `[Jarvis] app/pocket-pet/manifest.webmanifest, service-worker.js` PWA v0.2.0 cache pocket-pet-v0.2.0 icone dedicate
+- `[Jarvis] data/projects.json, vercel.json` Lumì 0.2.0 descrizione/feature, no-cache pocket-pet index/manifest/SW
+- `[Jarvis] app/pocket-pet/assets/*.webp` rimossi 3 WebP inutilizzati, pixel art 100% procedurale
+- `[Jarvis] daily_log.md, logs/2026-12-31_log.md` handoff finale formato standard
 
-## 3. Errori aperti o test falliti
-- Nessun test fallito finale: Print Calculator 20/20, Lumì core 13/13, sprite mock OK.
-- Non testato: mobile reale 360px/screenshot, file Bambu/Orca reale, plate >64 MB.
-- Lumì: integrazione completa app.js/PNG/push non verificata a HEAD `63d6fb7`.
+## Verifiche eseguite
+- `node --check` app.js/pet-core.js/pet-sprites.js/service-worker.js/tests pocket-pet: OK
+- Validazione JSON manifest pocket-pet, data/projects.json, vercel.json: OK
+- `node --test tests/pocket-pet.test.mjs tests/print-calculator.test.mjs` 33/33 verde (Lumì 13/13, Print 20/20)
+- Render mock canvas 6 scene Lumì ispezionato visivamente: specie/stanze/pose riconoscibili; live pocket-pet HTTP 200 v0.2.0
+- NON testato: telefono reale 360px/screenshot, audio reale, installazione PWA iOS/Android, salvataggio v0.1.0 reale su dispositivo
 
-## 4. Punti da revisionare (priorità per Antigravity)
-- `print-core.js:parseGcodeHeader/parsePrintFile` — overlap testa+coda, plate reale >64 MB.
-- Lumì `pet-core.js`+`pet-sprites.js` — DOM, storage, rendering canvas, mobile reali.
-- Print/Lumì localStorage e PWA — limiti, backup/export, installazione iOS/Android.
+## Aggiornamento mappa Graphify
+- SÌ - nuovi da indicizzare: `app/pocket-pet/pet-core.js`, `pet-sprites.js`, `app.js`, `tests/pocket-pet.test.mjs`
 
-## 5. Comando/Contesto di verifica
-- `node --test tests/print-calculator.test.mjs tests/pocket-pet.test.mjs`
-- Live Print: https://catarisano-portfolio.vercel.app/app/print-calculator/
+## Punti aperti / rischi per Antigravity
+- `app/pocket-pet/app.js:loop` frame step 150ms e particelle: verificare fluidità/batteria su telefono reale
+- `app/pocket-pet/pet-sprites.js:drawScene` rendering reale canvas/clip cibo a morsi da confermare in browser mobile
+- `app/pocket-pet/pet-core.js:applyOfflineDecay` cap 24h/cacchine 8h: bilanciamento bisogni da provare in uso reale
+- `app/pocket-pet/service-worker.js` cache v0.2.0 con PNG: verificare aggiornamento da v0.1.0 e installazione PWA
+- `app/print-calculator/print-core.js:parsePrintFile` plate reale >64MB e file Bambu/Orca reale ancora da provare
